@@ -42,7 +42,6 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
 
   // 2. Load and render new MusicXML files into both the visual and audio engines
   useEffect(() => {
-  console.log(`EFFECT2`, osmdRef, playerRef);
     //if (musicXmlData && osmdRef.current && playerRef.current) {
     const musicXmlData = foo2(currRow);
     if (musicXmlData && osmdRef.current) {
@@ -63,7 +62,7 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
         })
         .catch((err) => console.error('Error loading file:', err));
     }
-  }, [osmdRef.current, playerRef.current]);
+  }, [osmdRef.current, playerRef.current, currRow]);
 
   // 4. Play/Pause Controller
   const handlePlayPause = async () => {
@@ -87,10 +86,31 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
       setIsPlaying(true);
     }
   };
+
+  const transposeUp = () => {
+    currRow.transpose(1);
+    setCurrRow(currRow.clone());
+  };
+  const transposeDown = () => {
+    currRow.transpose(-1);
+    setCurrRow(currRow.clone());
+  };
+  const invert = () => {
+    currRow.invert(1);
+    setCurrRow(currRow.clone());
+  };
+  const reverse = () => {
+    currRow.reverse(1);
+    setCurrRow(currRow.clone());
+  };
   
   return (
     <div>
-      <div ref={divRef} className={s.canvas} />
+      <button type="button" onClick={transposeUp}>Up</button>
+      <button type="button" onClick={transposeDown}>Down</button>
+      <button type="button" onClick={invert}>Invert</button>
+      <button type="button" onClick={reverse}>Reverse</button>
+      <div ref={divRef} className={s.canvas} style={{ width: '100%' }} />
       <button onClick={handlePlayPause}>Play/Pause</button>
     </div>
   );
