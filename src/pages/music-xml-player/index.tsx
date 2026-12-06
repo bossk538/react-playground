@@ -21,7 +21,7 @@ export default function MusicXMLPlayer() {
     if (divRef.current && !osmdRef.current) {
       osmdRef.current = new OSMD(divRef.current, {
         autoResize: true,
-        drawingParameters: "default"
+        drawingParameters: 'default'
       });
       
       setTimeout(() => {
@@ -60,7 +60,7 @@ export default function MusicXMLPlayer() {
         .then(() => {
           setIsPlayerReady(true);
         })
-        .catch((err) => console.error("Error loading file:", err));
+        .catch((err) => console.error('Error loading file:', err));
     }
   }, [musicXmlData]);
 
@@ -115,6 +115,7 @@ export default function MusicXMLPlayer() {
   const generateScore = (xmlData) => {
     setMusicXmlData(xmlData);
   };
+  console.log(`DATA`, musicXmlData);
 
   return (
     <div className={s.mainContent}>

@@ -185,7 +185,7 @@ export const foo = (row, text, row2, nmeasures, lengths) => {
   return out.join('');
 };
 
-export const foo2 = (row) => {
+export const foo3 = (row) => {
   const out = [];
   const notes = row.pitches().map(({ step, alter, octave }) => `
     <note>
@@ -220,4 +220,40 @@ export const foo2 = (row) => {
            `);
   out.push(`</score-partwise>`);
   return out.join('');
+};
+
+export const foo2 = (row) => {
+  const notes = row.pitches().map(({ step, alter, octave }) => `
+            <note>
+              <pitch>
+                <step>${step}</step>
+                <alter>${alter}</alter>
+                <octave>${octave}</octave>
+              </pitch>
+              <duration>16</duration>
+              <voice>1</voice>
+              <type>whole</type>
+              <staff>1</staff>
+            </note>
+  `);
+  return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0">
+    <part-list>
+      <score-part id="P1">
+        <score-instrument id="theInstrument">
+          <instrument-name>The Instrument</instrument-name>
+        </score-instrument>
+        <midi-instrument id="theInstrument">
+          <midi-channel>1</midi-channel>
+          <midi-program>41</midi-program>
+          <volume>100</volume>
+        </midi-instrument>
+      </score-part>
+      </part-list>
+        <part id="P1">
+          <measure number="1">
+            ${notes.join('')}
+          </measure>
+        </part>
+      </score-partwise>
+    `;
 };

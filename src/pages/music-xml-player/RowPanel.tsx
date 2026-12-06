@@ -5,7 +5,7 @@ import { Button } from '/src/components/Button';
 import { NoteEntry } from './NoteEntry';
 import './style.css';
 import * as s from './MusicXMLPlayer.css';
-import * as styles from "/src/components/modal.css";
+import * as styles from '/src/components/modal.css';
 import {
   Modal,
   ModalClose,
@@ -14,7 +14,7 @@ import {
   ModalFooter,
   ModalTitle,
   ModalTrigger,
-} from "/src/components/Modal";
+} from '/src/components/Modal';
 import { RowDesigner } from './RowDesigner';
 
 export const RowPanel = ({ generate }) => {
@@ -31,8 +31,8 @@ export const RowPanel = ({ generate }) => {
     restDots: 0,
     index,
   })));
-   const [open, setOpen] = React.useState(false);
-    const [name, setName] = React.useState("report.pdf");
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState('report.pdf');
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);

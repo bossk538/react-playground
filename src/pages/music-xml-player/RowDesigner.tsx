@@ -15,11 +15,11 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
 
   // 1. Initialize OSMD and Audio Player once on mount
   useEffect(() => {
-  console.log(`EFFECT1`, osmdRef, playerRef);
     if (divRef.current && !osmdRef.current) {
       osmdRef.current = new OSMD(divRef.current, {
         autoResize: true,
-        drawingParameters: "default"
+        drawingParameters: 'default',
+        drawTitle: false,
       });
       
       setTimeout(() => {
@@ -61,7 +61,7 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
         .then(() => {
           setIsPlayerReady(true);
         })
-        .catch((err) => console.error("Error loading file:", err));
+        .catch((err) => console.error('Error loading file:', err));
     }
   }, [osmdRef.current, playerRef.current]);
 
@@ -90,9 +90,8 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
   
   return (
     <div>
-    Row designer
-        <div ref={divRef} className={s.canvas} />
-        <button onClick={handlePlayPause}>Play/Pause</button>
+      <div ref={divRef} className={s.canvas} />
+      <button onClick={handlePlayPause}>Play/Pause</button>
     </div>
   );
 };
