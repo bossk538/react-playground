@@ -29,7 +29,8 @@ export const overlay = style({
 
 export const content = style({
   position: "relative",
-  width: "min(100%, 32rem)",
+  //width: "min(100%, 32rem)",
+  width: "min(100%, 48rem)",
   maxHeight: "calc(100vh - 2rem)",
   overflowY: "auto",
   padding: vars.space.lg,
