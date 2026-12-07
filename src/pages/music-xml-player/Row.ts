@@ -67,14 +67,21 @@ const _nums = Array.from({ length: 12 }, (_, i) => i);
 export class Row {
   constructor(init) {
     if (Array.isArray(init)) {
-      if (init.length !== 12 || init.find(n => typeof n !== 'number' || n < 0 || n > 11)) throw new Error('Invalid row');
-      this.row = init.map(pc => ({ pc, octave: 4 }));
+      if (init.length !== 12 ) throw new Error('Invalid row');
+      if (typeof init[0] === 'object') {
+        this.row = [...init];
+      } else {
+        this.row = init.map(pc => ({ pc, octave: 4 }));
+      }
     } else {
       const row = shuffle(_nums);
       this.row = row.map(i => ({ pc: i, octave: 4 }));
     }
     this.maxOctave = 5;
     this.minOctave = 3;
+  }
+  serialize() {
+    return JSON.stringify(this.row);
   }
   #minMax(pc, octave) {
     return Math.min(this.maxOctave, Math.max(this.minOctave, octave));

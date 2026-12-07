@@ -110,7 +110,7 @@ const _notes = (row, part, measure, program, row2, lengths) => {
   const pitches = row.pitches();
   for (const t of program) {
     //const match = t.match(/^([A-Za-z]{1,2})(\d{0,2})$/);
-	  //if (!match) throw new Error('Invalid format');
+    //if (!match) throw new Error('Invalid format');
     //const [, letters, digits] = match;
     if (t === 'm5') {
       row.multiply(5);
@@ -257,3 +257,51 @@ export const foo2 = (row) => {
       </score-partwise>
     `;
 };
+const _rows = [
+//'Composer', 'Piece', 'Starting Note', 'Pitch Classes (Relative to 0)', 'Structural Description',
+  ['Arnold Schoenberg', 'Suite for Piano, Op. 25', 'E', '0 1 3 9 2 e 4 t 7 8 5 6', 'Landmark early row; structured so the final four notes can be reordered or transposed to spell out the B-A-C-H motif.'],
+  ['Arnold Schoenberg', 'Variations for Orchestra, Op. 31', 'B♭', '0 2 1 9 e 0 4 7 8 3 5 6', 'Famous for strict hexachordal combinatoriality, allowing complex polyphonic layering without immediate pitch duplication.'],
+  ['Arnold Schoenberg', 'Moses und Aron', 'A', '0 1 7 5 6 4 t 8 9 e 2 3', 'Driving force of the entire unfinished opera; highly recognized for its deep inversional symmetry.'],
+  ['Arnold Schoenberg', 'Violin Concerto, Op. 36', 'A', '0 1 6 2 3 4 8 5 7 e t 9', 'Packed heavily with narrow intervals (minor seconds) and open intervals (perfect fifths) to maintain a highly lyrical, expressive violin line.'],
+  ['Alban Berg', 'Violin Concerto', 'G', '0 3 7 e 2 5 9 1 4 6 8 t', 'Tonal tone row made of interlocking G minor, D major, A minor, and E major triads, ending in a whole-tone fragment to quote a Bach chorale.'],
+  ['Alban Berg', 'Lyric Suite', 'F', '0 e 7 6 4 5 t 9 2 3 8 1', 'An all-intervallic row containing exactly one of every interval from a minor second to a major seventh. Secretly encodes personal initials.'],
+  ['Alban Berg', 'Lulu', 'B♭', '0 4 5 1 6 8 3 7 e 9 2 t', 'A "master series" from which Berg mathematically generated dozens of secondary rows for different opera characters.'],
+  ['Alban Berg', 'Kammerkonzert', 'F', '0 1 3 8 4 9 t 7 6 5 e 2', 'Features a musical cryptogram spelling out "Schoenberg" within its pitch structure.'],
+  ['Anton Webern', 'Symphony, Op. 21', 'A', '0 9 t e 7 8 3 2 5 4 1 6', 'A palindromic row where the second half is the retrograde inversion of the first half mirrored around a central tritone.'],
+  ['Anton Webern', 'Concerto for 9 Instruments, Op. 24', 'B', '0 e 3 4 8 7 9 5 6 1 2 t', 'A derived row where a single 3-note micro-cell undergoes prime, retrograde-inversion, retrograde, and inversion shifts to form the 12 pitches.'],
+  ['Anton Webern', 'String Quartet, Op. 28', 'B♭', '0 e 2 1 5 6 3 4 8 9 6 7', 'Built completely from three iterations (transposed/inverted) of the four-note B-A-C-H motif.'],
+  ['Igor Stravinsky', 'Movements for Piano and Orchestra', 'E', '0 1 7 5 6 e 9 8 t 3 4 2', 'Represents Stravinsky’s late-career pivot to serialism, treating the row with hexachordal rotations.'],
+  ['Igor Stravinsky', 'Abraham and Isaac', 'A', '0 1 3 5 6 2 4 8 7 9 e t', 'Late sacred work utilizing a row heavily favoring scale-like steps and micro-intervals.'],
+  ['Aaron Copland', 'Inscape', 'C', '0 3 2 4 1 e 5 7 6 8 t 9', 'Combines full 12-tone rows specifically optimized to outline massive chords alongside contrapuntal voices.'],
+  ['Milton Babbitt', 'Composition for Twelve Instruments', 'B', '0 1 4 9 5 8 3 t 2 e 6 7', 'Rigorously engineered for full all-interval combinatoriality across pairs, triplets, and quartets of notes.'],
+  ['Karlheinz Stockhausen', 'Zeitmaße', 'E♭', '0 1 8 e 7 3 2 5 4 t 9 6', 'Used as the architectural spine for complex woodwind interplay during the early dawn of European total serialism.'],
+  ['Luigi Dallapiccola', 'Quaderno musicale di Annalibera', 'B', '0 1 5 8 t 4 3 7 9 2 e 6', 'Renowned for its singing, lyrical quality; Dallapiccola reused this exact row across multiple independent vocal and orchestral works.'],
+];
+const _val_map = {
+  'B': 11,
+  'E♭': 3,
+  'B♭': 10,
+  'F': 5,
+  'A': 9,
+  'C': 0,
+  'E': 4,
+  'G': 7
+};
+const _make_array = (startPitch, row) => {
+  const r0 = row.split(' ').map(char => char === 't' ? 10 : char === 'e' ? 11 : Number(char));
+  const r1 = new Row(r0);
+  r1.transpose(_val_map[startPitch]);
+  return r1.serialize();
+};
+const _process_rows = (rows) => {
+  return rows.map(([composer, piece, startPitch, row, description]) => {
+    return {
+      name: `${piece} (${composer})`,
+      value: _make_array(startPitch, row),
+    };
+  });
+};
+const _rand = { name: 'Random', value: 'random' };
+const _chro = { name: 'Chromatic Scale', value: 'chromatic' };
+
+export const namedRows = [_chro, ..._process_rows(_rows), _rand];

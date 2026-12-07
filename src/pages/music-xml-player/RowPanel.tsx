@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { foo, noteLengths } from './utils';
+import { foo, noteLengths, namedRows } from './utils';
 import { Row, chton } from './Row';
 import { Button } from '/src/components/Button';
 import { NoteEntry } from './NoteEntry';
@@ -16,6 +16,22 @@ import {
   ModalTrigger,
 } from '/src/components/Modal';
 import { RowDesigner } from './RowDesigner';
+
+const RowDropdown = ({ onNewRow }) => {
+  const handleChange = (e) => {
+    const row = e.target.value;
+    let newRow;
+    if (row === 'chromatic') {
+      newRow = new Row([0,1,2,3,4,5,6,7,8,9,10,11]);
+    } else if (row === 'random') {
+      newRow = new Row();
+    } else {
+      newRow = new Row(JSON.parse(row));
+    }
+    onNewRow(newRow);
+  };
+  return <label>New Row:<select onChange={handleChange}>{ namedRows.map(({ name, value }) => (<option value={value}>{name}</option>)) }</select></label>;
+};
 
 export const RowPanel = ({ generate }) => {
   const [row, setRow] = useState(new Row([0,1,2,3,4,5,6,7,8,9,10,11]));
@@ -102,6 +118,13 @@ export const RowPanel = ({ generate }) => {
     generate(xmlData);
   };
 
+  const onNewRow = (newRow) => {
+    setRow(newRow);
+    const row2 = createRow2(newRow);
+    const xmlData = foo(newRow.clone(), program, row2, nmeasures, lengths);
+    generate(xmlData);
+  }
+
   return (<div className={s.panel}><form>
     <ul>
       <li><h2>Create Row</h2></li>
@@ -130,7 +153,7 @@ export const RowPanel = ({ generate }) => {
           </ModalContent>
         </Modal>
       </li>
-      <li><p>some random text</p></li>
+      <li><RowDropdown onNewRow={onNewRow} /></li>
       <li><label>Row2 (P,I,R,IR,RI + #):<input type="text" value={row2d} onChange={handleRow2} /></label></li>
       <li><label>Program:<input type="text" value={program} onChange={e => setProgram(e.target.value)} /></label></li>
       <li><Button size="small" onClick={handleNewRow}>New Row</Button></li>

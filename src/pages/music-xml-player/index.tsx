@@ -115,7 +115,6 @@ export default function MusicXMLPlayer() {
   const generateScore = (xmlData) => {
     setMusicXmlData(xmlData);
   };
-  console.log(`DATA`, musicXmlData);
 
   return (
     <div className={s.mainContent}>
