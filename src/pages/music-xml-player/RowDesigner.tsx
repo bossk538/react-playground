@@ -13,6 +13,25 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
   const osmdRef = useRef(null);
   const playerRef = useRef(null);
 
+  useEffect(() => {
+    const handleKeydown = (event) => {
+      if (event.key === 'Tab') {
+        //ArrowLeft, ArrowRight
+        event.preventDefault(); // Prevent standard browser focus shifting
+
+        if (event.shiftKey) {
+          // Shift + Tab: Move to the previous note
+          osmdRef.current.cursor.previous();
+        } else {
+          // Tab: Move to the next note
+          osmdRef.current.cursor.next();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeydown);
+    return () => window.removeEventListener('keydown', handleKeydown);
+  }, []);
+
   // 1. Initialize OSMD and Audio Player once on mount
   useEffect(() => {
     if (divRef.current && !osmdRef.current) {
