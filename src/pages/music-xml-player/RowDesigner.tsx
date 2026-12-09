@@ -9,21 +9,26 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [currRow, setCurrRow] = useState(row);
   
+  const cursorPos = useRef(0);
   const divRef = useRef(null);
   const osmdRef = useRef(null);
   const playerRef = useRef(null);
 
   useEffect(() => {
     const handleKeydown = (event) => {
-      if (event.key === 'Tab') {
-        //ArrowLeft, ArrowRight
+    console.log(`KEYDOWN`, event.key, cursorPos, event);
+      if (event.key === 'ArrowLeft') {
         event.preventDefault(); // Prevent standard browser focus shifting
-
-        if (event.shiftKey) {
-          // Shift + Tab: Move to the previous note
+        if (cursorPos.current > 0) {
+          cursorPos.current--;
           osmdRef.current.cursor.previous();
-        } else {
-          // Tab: Move to the next note
+          if (event.altKey) {
+          }
+        }
+      } else if (event.key === 'ArrowRight') {
+        if (cursorPos.current < 11) {
+          cursorPos.current++;
+          event.preventDefault(); // Prevent standard browser focus shifting
           osmdRef.current.cursor.next();
         }
       }
