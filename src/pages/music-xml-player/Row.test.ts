@@ -3,25 +3,11 @@ import { Row, chromatic } from './Row';
 
 describe('Row Class', () => {
   let row; //: Row;
-  const set = [
-    { pc: 0, octave: 4 },
-    { pc: 1, octave: 4 },
-    { pc: 2, octave: 4 },
-    { pc: 3, octave: 4 },
-    { pc: 4, octave: 4 },
-    { pc: 5, octave: 4 },
-    { pc: 6, octave: 4 },
-    { pc: 7, octave: 4 },
-    { pc: 8, octave: 4 },
-    { pc: 9, octave: 4 },
-    { pc: 10, octave: 4 },
-    { pc: 11, octave: 4 },
-  ];
-  const range = Array.from({ length: 12 }, (_, i) => i);
+  const chromo = '0123456789TE';
 
   // Arrange: Initialize a fresh instance before every test
   beforeEach(() => {
-    row = new Row();
+//    row = new Row();
   });
 
   describe.skip('Constructor & Getter', () => {
@@ -30,50 +16,98 @@ describe('Row Class', () => {
     });
   });
   describe('Constructor', () => {
+    const set1 = ['0','1','2','3','4','5','6','7','8','9','T','E'];
+    const set2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     it('should initialize default correctly', () => {
       const row = new Row();
-      expect(row.row).toEqual(expect.arrayContaining(set));
+      expect(row.toString().split('')).toEqual(expect.arrayContaining(set1));
       expect(row.row.length).toEqual(12);
     });
-    it('should initialize correctly', () => {
-      const row = new Row([0, 4, 7]);
+    it('should initialize correctly from various representations', () => {
+      const row1 = new Row(set1);
+      expect(row1.toString()).toEqual(chromo);
 
-      expect(row.row).toEqual([
-        { pc: 0, octave: 4 },
-        { pc: 4, octave: 4 },
-        { pc: 7, octave: 4 },
-      ]);
+      const row3 = new Row(set2);
+      expect(row1.toString()).toEqual(chromo);
+
+      const row2 = new Row('0123456789TE');
+      expect(row2.toString()).toEqual(chromo);
     });
   });
   describe('multiply()', () => {
-    it('should multiply by 5', () => {
-      const row = new Row(range);
+    it('should multiply by 5 and 7', () => {
+      const row = new Row(chromo);
       row.multiply(5);
-      expect(row.row).toEqual([
-        { pc: 0, octave: 4 },
-        { pc: 5, octave: 4 },
-        { pc: 10, octave: 4 },
-        { pc: 3, octave: 4 },
-        { pc: 8, octave: 4 },
-        { pc: 1, octave: 4 },
-        { pc: 6, octave: 4 },
-        { pc: 11, octave: 4 },
-        { pc: 4, octave: 4 },
-        { pc: 9, octave: 4 },
-        { pc: 2, octave: 4 },
-        { pc: 7, octave: 4 },
-      ]);
+      expect(row.toString()).toEqual('05T3816E4927');
+      row.multiply(5);
+      expect(row.toString()).toEqual(chromo);
+
+      const row2 = new Row(chromo);
+      row2.multiply(7);
+      expect(row2.toString()).toEqual('07294E6183T5');
+      row2.multiply(7);
+      expect(row2.toString()).toEqual(chromo);
     });
   });
   describe('pitches()', () => {
-    const row = new Row(range);
-    expect(row.pitches()).toEqual(chromatic);
+    it('should render all sharps when selected', () => {
+      const row = new Row('1234567890TE');
+      expect(row.pitches()).toEqual([
+        { "alter": 1, "octave": 4, "step": "C", },
+        { "alter": 0, "octave": 4, "step": "D", },
+        { "alter": 1, "octave": 4, "step": "D", },
+        { "alter": 0, "octave": 4, "step": "E", },
+        { "alter": 0, "octave": 4, "step": "F", },
+        { "alter": 1, "octave": 4, "step": "F", },
+        { "alter": 0, "octave": 4, "step": "G", },
+        { "alter": 1, "octave": 4, "step": "G", },
+        { "alter": 0, "octave": 4, "step": "A", },
+        { "alter": 0, "octave": 4, "step": "C", },
+        { "alter": 1, "octave": 4, "step": "A", },
+        { "alter": 0, "octave": 4, "step": "B", },
+      ]);
+    });
+    it('should render all flats when selected', () => {
+      const row2 = new Row('1234567890TE', { preferAccidental: 'flat' });
+      expect(row2.pitches()).toEqual([
+        { "alter": -1, "octave": 4, "step": "D", },
+        { "alter": 0, "octave": 4, "step": "D", },
+        { "alter": -1, "octave": 4, "step": "E", },
+        { "alter": 0, "octave": 4, "step": "E", },
+        { "alter": 0, "octave": 4, "step": "F", },
+        { "alter": -1, "octave": 4, "step": "G", },
+        { "alter": 0, "octave": 4, "step": "G", },
+        { "alter": -1, "octave": 4, "step": "A", },
+        { "alter": 0, "octave": 4, "step": "A", },
+        { "alter": 0, "octave": 4, "step": "C", },
+        { "alter": -1, "octave": 4, "step": "B", },
+        { "alter": 0, "octave": 4, "step": "B", },
+      ]);
+    });
   });
-  describe.skip('invert()', () => {
+  describe('invert()', () => {
+    it('should invert a row', () => {
+      const row = new Row(chromo);
+      expect(row.invert().toString()).toEqual('0ET987654321');
+    });
   });
-  describe.skip('transpose()', () => {
+  describe('transpose()', () => {
+    it('should transpose a row', () => {
+      const row1 = new Row(chromo);
+      expect(row1.transpose(5).toString()).toEqual('56789TE01234');
+      expect(row1.transpose(-5).toString()).toEqual(chromo);
+
+      const row2 = new Row(chromo);
+      expect(row2.transpose(-7).toString()).toEqual('56789TE01234');
+      expect(row2.transpose(7).toString()).toEqual(chromo);
+    });
   });
-  describe.skip('reverse()', () => {
+  describe('reverse()', () => {
+    it('should transpose a row', () => {
+      const row = new Row(chromo);
+      expect(row.reverse().toString()).toEqual('ET9876543210');
+      expect(row.reverse().toString()).toEqual(chromo);
+    });
   });
   describe.skip('Combined Operations', () => {
     it('should handle sequential mutations correctly', () => {
