@@ -26,7 +26,7 @@ const flats = [
   { step: 'B', alter: -1, octave: 4 },
   { step: 'B', alter: 0, octave: 4 },
 ];
-const getPitchMap = (preferAccidental) => {
+const getPitchMap = (pc, preferAccidental) => {
   let pitchMap = sharps;
   switch (preferAccidental) {
     case 'flat':
@@ -56,7 +56,7 @@ const getPitchMap = (preferAccidental) => {
   return pitchMap;
 };
 export const chton = ({ pc, octave, preferAccidental }) => {
-  const pitchMap = getPitchMap(preferAccidental);
+  const pitchMap = getPitchMap(pc, preferAccidental);
   const { step, alter } = pitchMap[pc];
   const acc = alter === 0 ? '' : alter === 1 ? '♯' : alter === -1 ? '♭' : 'X';
   return step + acc + octave;
@@ -144,7 +144,7 @@ export class Row {
     if (this.row.length !== 12) {
       throw new Error(`Row must have 12 tones`);
     }
-    this.options = options;
+    this.options = options ?? { preferAccidental: '3-2' };
   }
   serialize() {
     return JSON.stringify({ row: this.row });
@@ -210,7 +210,7 @@ export class Row {
   }
   pitches() {
     return this.row.map(({ pc, octave }) => {
-      const pitchMap = getPitchMap(this.options?.preferAccidental);
+      const pitchMap = getPitchMap(pc, this.options?.preferAccidental);
       const { step, alter } = pitchMap[pc];
       return {
         step,
