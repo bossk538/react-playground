@@ -1,4 +1,4 @@
-export const chromatic = [
+const sharps = [
   { step: 'C', alter: 0, octave: 4 },
   { step: 'C', alter: 1, octave: 4 },
   { step: 'D', alter: 0, octave: 4 },
@@ -12,7 +12,7 @@ export const chromatic = [
   { step: 'A', alter: 1, octave: 4 },
   { step: 'B', alter: 0, octave: 4 },
 ];
-const chromatic_ = [
+const flats = [
   { step: 'C', alter: 0, octave: 4 },
   { step: 'D', alter: -1, octave: 4 },
   { step: 'D', alter: 0, octave: 4 },
@@ -26,8 +26,38 @@ const chromatic_ = [
   { step: 'B', alter: -1, octave: 4 },
   { step: 'B', alter: 0, octave: 4 },
 ];
-export const chton = ({ pc, octave }) => {
-  const { step, alter } = chromatic[pc];
+const getPitchMap = (preferAccidental) => {
+  let pitchMap = sharps;
+  switch (preferAccidental) {
+    case 'flat':
+      pitchMap = flats;
+      break;
+    case '4-1':
+      if (pc === 10) {
+        pitchMap = flats;
+      }
+      break;
+    case '3-2':
+      if ([3, 10].includes(pc)) {
+        pitchMap = flats;
+      }
+      break;
+    case '2-3':
+      if ([3, 8, 10].includes(pc)) {
+        pitchMap = flats;
+      }
+      break;
+    case '1-4':
+      if ([1, 3, 8, 10].includes(pc)) {
+        pitchMap = flats;
+      }
+      break;
+  }
+  return pitchMap;
+};
+export const chton = ({ pc, octave, preferAccidental }) => {
+  const pitchMap = getPitchMap(preferAccidental);
+  const { step, alter } = pitchMap[pc];
   const acc = alter === 0 ? '' : alter === 1 ? '♯' : alter === -1 ? '♭' : 'X';
   return step + acc + octave;
 };
@@ -64,24 +94,63 @@ function shuffle(array) {
 }
 const _nums = Array.from({ length: 12 }, (_, i) => i);
 
+const pcMap = {
+  0: 0,
+  1: 1,
+  2: 2,
+  3: 3,
+  4: 4,
+  5: 5,
+  6: 6,
+  7: 7,
+  8: 8,
+  9: 9,
+  T: 10,
+  E: 11
+};
+const revPCMap = Object.keys(pcMap);
+const mod = (n, d) => ((n % d) + d) % d;
+const mod12 = (n) => ((n % 12) + 12) % 12;
+
+type RowEntry = {
+  pc: number;
+  meta: RowMeta;
+};
+const charMap = char => ({
+  pc: pcMap[char.toUpperCase()],
+  octave: 4,
+});
+const numMap = num => ({
+  pc: num,
+  octave: 4,
+});
 export class Row {
-  constructor(init) {
-    if (Array.isArray(init)) {
-      if (init.length !== 12 ) throw new Error('Invalid row');
+  constructor(init, options) {
+    if (typeof init === 'string') {
+      this.row = init.split('').map(charMap);
+    } else if (Array.isArray(init)) {
       if (typeof init[0] === 'object') {
-        this.row = [...init];
-      } else {
-        this.row = init.map(pc => ({ pc, octave: 4 }));
+        throw new Error('Not implemented');
+      } else if (typeof init[0] === 'number') {
+        this.row = init.map(numMap);
+      } else if (typeof init[0] === 'string') {
+        this.row = init.map(charMap);
       }
     } else {
-      const row = shuffle(_nums);
-      this.row = row.map(i => ({ pc: i, octave: 4 }));
+      this.row = shuffle(_nums).map(numMap);;
     }
     this.maxOctave = 5;
     this.minOctave = 3;
+    if (this.row.length !== 12) {
+      throw new Error(`Row must have 12 tones`);
+    }
+    this.options = options;
   }
   serialize() {
-    return JSON.stringify(this.row);
+    return JSON.stringify({ row: this.row });
+  }
+  toString() {
+    return this.row.map(({ pc }) => revPCMap[pc]).join('');
   }
   #minMax(pc, octave) {
     return Math.min(this.maxOctave, Math.max(this.minOctave, octave));
@@ -97,41 +166,58 @@ export class Row {
     return pc + 12 * octave;
   }
   static #assign(item, p) {
-    item.pc = p % 12;
+    item.pc = mod12(p);
     item.octave = Math.floor(p / 12);
   }
   transpose(interval) {
-    for (let i = 0; i < 12; i++) {
-      const p = Row.#toInt(this.row[i]) + interval;
-      this.row[i] = { pc: p % 12, octave: Math.floor(p / 12) }
+    for (const entry of this.row) {
+      const pc = Row.#toInt(entry);
+      const newPc = interval + pc;
+      entry.octave = Math.floor(newPc / 12);
+      entry.pc = mod12(newPc);
     }
+    return this;
+  }
+  swap(i, j) {
+    if (i >= 0 && i < 12 && j >= 0 && j < 12 && i !== j) {
+      [this.row[i], this.row[j]] = [this.row[j], this.row[i]];
+    }
+    return this;
   }
   multiply(factor) {
-    const octaveMap = this.row.reduce((acc, curr) => {
-      acc[curr.pc] = curr.octave;
-      return acc;
-    }, {});
-    for (const item of this.row) {
-      item.pc = (factor * item.pc) % 12;
-      item.octave = octaveMap[item.pc];
+    const pc0 = Row.#toInt(this.row[0]);
+    for (const entry of this.row) {
+      const pc = Row.#toInt(entry);
+      const newPc = pc0 + factor * (pc - pc0)
+      entry.pc = mod12(newPc);
+      entry.octave = Math.floor(newPc / 12);
     }
+    return this;
   }
   invert() {
-    let p0 = null;
-    for (const item of this.row) {
-      if (p0 === null) {
-        p0 = Row.#toInt(item);
-      } else {
-        const p = 2 * p0 - Row.#toInt(item);
-        Row.#assign(item, p);
-      }
+    const pc0 = Row.#toInt(this.row[0]);
+    for (const entry of this.row) {
+      const pc = Row.#toInt(entry);
+      const newPc = pc0 - pc;
+      entry.octave = Math.floor(newPc / 12);
+      entry.pc = mod12(newPc);
     }
+    return this;
   }
   reverse() {
     this.row.reverse();
+    return this;
   }
   pitches() {
-    return this.row.map(({ pc, octave }) => ({ ...chromatic[pc], octave }));
+    return this.row.map(({ pc, octave }) => {
+      const pitchMap = getPitchMap(this.options?.preferAccidental);
+      const { step, alter } = pitchMap[pc];
+      return {
+        step,
+        alter,
+        octave,
+      };
+    });
   }
   static #pitchXml({ pc, octave}) {
     return `<pitch><step>${chromatic[pc].step}</step><alter>${chromatic[pc].alter}</alter><octave>${octave}</octave></pitch>`;
