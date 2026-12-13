@@ -10,11 +10,6 @@ describe('Row Class', () => {
 //    row = new Row();
   });
 
-  describe.skip('Constructor & Getter', () => {
-    it('should initialize with the provided constructor value', () => {
-      expect(row.current).toBe(10);
-    });
-  });
   describe('Constructor', () => {
     const set1 = ['0','1','2','3','4','5','6','7','8','9','T','E'];
     const set2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -109,10 +104,13 @@ describe('Row Class', () => {
       expect(row.reverse().toString()).toEqual(chromo);
     });
   });
-  describe.skip('Combined Operations', () => {
-    it('should handle sequential mutations correctly', () => {
-      row.add(2).multiply(2); // (10 + 2) * 2
-      expect(row.current).toBe(24);
+  describe('compose()', () => {
+    it('should compose two rows', () => {
+      const row1 = new Row('0123456789TE');
+      const row2 = new Row('123456789TE0');
+      expect(row1.compose(row2).toString()).toEqual('123456789TE0');
+      expect(row1.compose(row2).toString()).toEqual('23456789TE01');
+      expect(row1.compose(row2).toString()).toEqual('3456789TE012');
     });
   });
 });

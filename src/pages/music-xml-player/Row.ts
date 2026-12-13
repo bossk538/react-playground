@@ -125,7 +125,7 @@ const numMap = num => ({
   octave: 4,
 });
 export class Row {
-  constructor(init, options) {
+  constructor(init, options = {}) {
     if (typeof init === 'string') {
       this.row = init.split('').map(charMap);
     } else if (Array.isArray(init)) {
@@ -144,7 +144,7 @@ export class Row {
     if (this.row.length !== 12) {
       throw new Error(`Row must have 12 tones`);
     }
-    this.options = options ?? { preferAccidental: '3-2' };
+    this.options = options;
   }
   serialize() {
     return JSON.stringify({ row: this.row });
@@ -251,11 +251,15 @@ export class Row {
   compose(row) {
     const newRow = [];
     for (let i = 0; i < 12; i++) {
-      const entry = this.row[i];
-      const mapped = row.row[entry.pc];
+      const pc = row.getPitchClass(i);
+      const mapped = this.row[pc];
       newRow.push({...mapped});
     }
     this.row = newRow;
+    return this;
+  }
+  getPitchClass(i) {
+    return this.row[i].pc;
   }
   setOctaves(octaves) {
     for (let i = 0; i < 12; i++) {
