@@ -113,4 +113,15 @@ describe('Row Class', () => {
       expect(row1.compose(row2).toString()).toEqual('3456789TE012');
     });
   });
+  describe('octave placement', () => {
+    it('should give octaves', () => {
+      const row = new Row('01392E4T7856');
+      expect(row.getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+      expect(row.invert().getOctaves()).toEqual([4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]);
+      expect(row.invert().getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+      
+      const row1 = new Row('0123456789TE');
+      expect(row1.multiply(5).getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+    });
+  });
 });

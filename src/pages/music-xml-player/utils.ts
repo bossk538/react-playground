@@ -109,9 +109,6 @@ const _notes = (row, part, measure, program, row2, lengths) => {
   const out = [];
   const pitches = row.pitches();
   for (const t of program) {
-    //const match = t.match(/^([A-Za-z]{1,2})(\d{0,2})$/);
-    //if (!match) throw new Error('Invalid format');
-    //const [, letters, digits] = match;
     if (t === 'm5') {
       row.multiply(5);
     } else if (t === 'm7') {
@@ -277,6 +274,22 @@ const _rows = [
   ['Karlheinz Stockhausen', 'Zeitmaße', 'E♭', '0 1 8 e 7 3 2 5 4 t 9 6', 'Used as the architectural spine for complex woodwind interplay during the early dawn of European total serialism.'],
   ['Luigi Dallapiccola', 'Quaderno musicale di Annalibera', 'B', '0 1 5 8 t 4 3 7 9 2 e 6', 'Renowned for its singing, lyrical quality; Dallapiccola reused this exact row across multiple independent vocal and orchestral works.'],
 ];
+/*
+
+Work	Start	Row (as heard)	P0	Intervals	Pitches
+Schoenberg – Waltz, Op. 23 No. 5	C♯	19E786T24305	08T6759132E4	8281T442E95	C♯ A B G A♭ F♯ B♭ D E E♭ C F
+Schoenberg – Suite for Piano, Op. 25	E	45716382E09T	01392E4T7856	12659569191	E F G C♯ F♯ E♭ A♭ D B C A B♭
+Schoenberg – Variations for Orchestra, Op. 31	B♭	T463592178E0	06857E439T12	629245E6131	B♭ E F♯ E♭ F A D C♯ G A♭ B C
+Schoenberg – Klavierstück, Op. 33a	B♭	T50E96137824	0721E8359T46	77ET9724162	B♭ F C B A F♯ C♯ E♭ G A♭ D E
+Schoenberg – String Quartet No. 4, Op. 37	D	219T5340876E	0E78312T6549	E817T188EE5	D C♯ A B♭ F E♭ E C A♭ G F♯ B
+Berg – Lyric Suite (1st mvt)	F	5409728136TE	0E742938T156	E89T7652341	F E C A G D A♭ C♯ E♭ F♯ B♭ B
+Berg – Violin Concerto	G	7T269048E135	037E2591468T	34433443222	G B♭ D F♯ A C E A♭ B C♯ E♭ F
+Webern – Symphony, Op. 21	A	967845ET2103	09TE78215436	911816E4EE3	A F♯ G A♭ E F B B♭ D C♯ C E♭
+Webern – Concerto, Op. 24	B	ET2376845019	0E348795612T	E414E281718	B B♭ D E♭ G F♯ A♭ E F C C♯ A
+Webern – String Quartet, Op. 28	B♭	T90E34126587	0E21563487T9	E3E41914E3E	B♭ A C B E♭ E C♯ D F♯ F A♭ G
+
+
+*/
 const _val_map = {
   'B': 11,
   'E♭': 3,

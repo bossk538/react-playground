@@ -190,15 +190,18 @@ export class Row {
       const pc = Row.#toInt(entry);
       const newPc = pc0 + factor * (pc - pc0)
       entry.pc = mod12(newPc);
-      entry.octave = Math.floor(newPc / 12);
+      //entry.octave = Math.floor(newPc / 12);
+      //entry.octave = pc - pc0
+      entry.octave = 4;
     }
     return this;
   }
   invert() {
     const pc0 = Row.#toInt(this.row[0]);
+    const o0 = Math.floor(pc0 / 12);
     for (const entry of this.row) {
       const pc = Row.#toInt(entry);
-      const newPc = pc0 - pc;
+      const newPc = pc0 - pc + pc0;
       entry.octave = Math.floor(newPc / 12);
       entry.pc = mod12(newPc);
     }
@@ -265,6 +268,9 @@ export class Row {
     for (let i = 0; i < 12; i++) {
       this.row[i].octave = octaves[i];
     }
+  }
+  getOctaves() {
+    return this.row.map(item => item.octave);
   }
   setOctave(index, octave) {
     this.row[index].octave = octave;

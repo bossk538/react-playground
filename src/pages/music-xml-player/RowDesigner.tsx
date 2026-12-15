@@ -23,13 +23,18 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
           cursorPos.current--;
           osmdRef.current.cursor.previous();
           if (event.altKey) {
+            setCurrRow(row => currRow?.swap(cursorPos.current - 1, cursorPos.current).clone())
           }
         }
       } else if (event.key === 'ArrowRight') {
         if (cursorPos.current < 11) {
-          cursorPos.current++;
           event.preventDefault(); // Prevent standard browser focus shifting
-          osmdRef.current.cursor.next();
+          if (event.altKey) {
+            setCurrRow(row => currRow?.swap(cursorPos.current + 1, cursorPos.current).clone())
+          } else {
+            osmdRef.current.cursor.next();
+          }
+          cursorPos.current++;
         }
       }
     };
@@ -83,6 +88,9 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
         })
         .then(() => {
           setIsPlayerReady(true);
+    osmdRef.current?.cursor?.reset();
+    Array.from({ length: cursorPos.current }).forEach(() => osmdRef.current?.cursor?.next());
+
         })
         .catch((err) => console.error('Error loading file:', err));
     }
