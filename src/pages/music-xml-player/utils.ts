@@ -197,7 +197,6 @@ export const foo3 = (row) => {
       </pitch>
     </note>
   `);
-  console.log(`NOTES: `, notes);
   out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
   out.push(`<score-partwise version="4.0">`);
   out.push(`  <part-list>`);

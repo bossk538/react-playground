@@ -3,6 +3,7 @@ import { OpenSheetMusicDisplay as OSMD } from 'opensheetmusicdisplay';
 import AudioPlayer from 'osmd-audio-player';
 import * as s from './MusicXMLPlayer.css';
 import { foo2 } from './utils';
+import { pitchMaps } from './Row';
 
 export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -26,7 +27,6 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
     const handleKeydown = (event) => {
       event.preventDefault(); // Prevent standard browser focus shifting
       if (event.key === 'ArrowLeft') {
-        console.log(`ArrowLeft`, cursorPos.current);
         if (cursorPos.current > 0) {
           cursorPos.current--;
           osmdRef.current.cursor.previous();
@@ -35,7 +35,6 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
           }
         }
       } else if (event.key === 'ArrowRight') {
-        console.log(`ArrowRight`, cursorPos.current);
         if (cursorPos.current < 11) {
           if (event.altKey) {
             swap(cursorPos.current + 1, cursorPos.current);
@@ -159,8 +158,12 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
       <button type="button" onClick={transposeDown}>Down</button>
       <button type="button" onClick={invert}>Invert</button>
       <button type="button" onClick={reverse}>Reverse</button>
+      <select onChange={e=>setCurrRow(row => row.clone().preferAccidental(e.target.value))}>
+        {Object.entries(pitchMaps).map(([value, name]) => (<option value={value}>{name}</option>))}
+      </select>
       <div ref={divRef} className={s.canvas} style={{ width: '100%' }} />
-      <button onClick={handlePlayPause}>Play/Pause</button>
+      <button type="button" onClick={handlePlayPause}>Play/Pause</button>
+      <button type="button" onClick={() => setRow(currRow.clone())}>Update</button>
     </div>
   );
 };

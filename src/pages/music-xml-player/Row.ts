@@ -55,6 +55,14 @@ const getPitchMap = (pc, preferAccidental) => {
   }
   return pitchMap;
 };
+export const pitchMaps = {
+  sharp: 'All sharps',
+  flat: 'All flats',
+  '4-1': 'One flat',
+  '3-2': 'Two flat',
+  '2-3': 'Two sharp',
+  '1-4': 'One sharp',
+};
 export const chton = ({ pc, octave, preferAccidental }) => {
   const pitchMap = getPitchMap(pc, preferAccidental);
   const { step, alter } = pitchMap[pc];
@@ -221,6 +229,11 @@ export class Row {
         octave,
       };
     });
+  }
+  preferAccidental(prefer) {
+    this.options ??= {};
+    this.options.preferAccidental = prefer;
+    return this;
   }
   static #pitchXml({ pc, octave}) {
     return `<pitch><step>${chromatic[pc].step}</step><alter>${chromatic[pc].alter}</alter><octave>${octave}</octave></pitch>`;
