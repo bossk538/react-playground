@@ -124,4 +124,14 @@ describe('Row Class', () => {
       expect(row1.multiply(5).getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
     });
   });
+  describe('swap', () => {
+    it('should swap pitches', () => {
+      const row = new Row('0123456789TE');
+      row.swap(1, 0);
+      row.swap(2, 1);
+      row.swap(3, 2);
+      row.swap(4, 3);
+      expect(row.toString()).toEqual('0123456789TE');
+    });
+  });
 });
