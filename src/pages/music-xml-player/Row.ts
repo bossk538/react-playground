@@ -272,8 +272,15 @@ export class Row {
   getOctaves() {
     return this.row.map(item => item.octave);
   }
+  octaveVector() {
+    return this.getOctaves().join('');
+  }
   setOctave(index, octave) {
     this.row[index].octave = octave;
+  }
+  transposeOctave(index, j) {
+    this.row[index].octave += j;
+    return this;
   }
   contour(strategy, options) {
     if (strategy === 'closest') { // also can be a threshold so 5ths and 4ths are preserved, etc.

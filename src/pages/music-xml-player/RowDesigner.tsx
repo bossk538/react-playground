@@ -16,25 +16,34 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
 
   useEffect(() => {
     const handleKeydown = (event) => {
-    console.log(`KEYDOWN`, event.key, cursorPos, event);
       if (event.key === 'ArrowLeft') {
+        console.log(`ArrowLeft`, cursorPos.current);
         event.preventDefault(); // Prevent standard browser focus shifting
         if (cursorPos.current > 0) {
           cursorPos.current--;
           osmdRef.current.cursor.previous();
           if (event.altKey) {
-            setCurrRow(row => currRow?.swap(cursorPos.current - 1, cursorPos.current).clone())
+            setCurrRow(row => row.clone().swap(cursorPos.current, cursorPos.current + 1))
           }
         }
       } else if (event.key === 'ArrowRight') {
+        console.log(`ArrowRight`, cursorPos.current);
         if (cursorPos.current < 11) {
           event.preventDefault(); // Prevent standard browser focus shifting
           if (event.altKey) {
-            setCurrRow(row => currRow?.swap(cursorPos.current + 1, cursorPos.current).clone())
+            setCurrRow(row => row.clone().swap(cursorPos.current + 1, cursorPos.current))
           } else {
             osmdRef.current.cursor.next();
           }
           cursorPos.current++;
+        }
+      } else if (event.key === 'ArrowUp') {
+        if (event.altKey) {
+          setCurrRow(row => row.clone().transposeOctave(cursorPos.current, 1))
+        }
+      } else if (event.key === 'ArrowDown') {
+        if (event.altKey) {
+          setCurrRow(row => row.clone().transposeOctave(cursorPos.current, -1))
         }
       }
     };
@@ -78,21 +87,22 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
       setIsPlaying(false);
       
       // Visual load
-      osmdRef.current.load(musicXmlData)
-        .then(() => {
-          osmdRef.current.render();
-          osmdRef.current.cursor.show();
-          
-          // Audio load (Attaches the visual score instance to the synthesizer)
-          return playerRef.current.loadScore(osmdRef.current);
-        })
-        .then(() => {
-          setIsPlayerReady(true);
-    osmdRef.current?.cursor?.reset();
-    Array.from({ length: cursorPos.current }).forEach(() => osmdRef.current?.cursor?.next());
-
-        })
-        .catch((err) => console.error('Error loading file:', err));
+      requestAnimationFrame(() => {
+        osmdRef.current.load(musicXmlData)
+          .then(() => {
+            osmdRef.current.render();
+            osmdRef.current.cursor.show();
+           
+            // Audio load (Attaches the visual score instance to the synthesizer)
+            return playerRef.current.loadScore(osmdRef.current);
+          })
+          .then(() => {
+            setIsPlayerReady(true);
+            osmdRef.current?.cursor?.reset();
+            Array.from({ length: cursorPos.current }).forEach(() => osmdRef.current?.cursor?.next());
+          })
+          .catch((err) => console.error('Error loading file:', err));
+      });
     }
   }, [osmdRef.current, playerRef.current, currRow]);
 
