@@ -14,24 +14,31 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
   const osmdRef = useRef(null);
   const playerRef = useRef(null);
 
+  const swap = (i, j) => {
+    setCurrRow(row => row.clone().swap(i, j));
+  };
+
+  const move = (i, j) => {
+    setCurrRow(row => row.clone().transposeOctave(i, j))
+  };
+
   useEffect(() => {
     const handleKeydown = (event) => {
+      event.preventDefault(); // Prevent standard browser focus shifting
       if (event.key === 'ArrowLeft') {
         console.log(`ArrowLeft`, cursorPos.current);
-        event.preventDefault(); // Prevent standard browser focus shifting
         if (cursorPos.current > 0) {
           cursorPos.current--;
           osmdRef.current.cursor.previous();
           if (event.altKey) {
-            setCurrRow(row => row.clone().swap(cursorPos.current, cursorPos.current + 1))
+            swap(cursorPos.current, cursorPos.current + 1);
           }
         }
       } else if (event.key === 'ArrowRight') {
         console.log(`ArrowRight`, cursorPos.current);
         if (cursorPos.current < 11) {
-          event.preventDefault(); // Prevent standard browser focus shifting
           if (event.altKey) {
-            setCurrRow(row => row.clone().swap(cursorPos.current + 1, cursorPos.current))
+            swap(cursorPos.current + 1, cursorPos.current);
           } else {
             osmdRef.current.cursor.next();
           }
@@ -39,11 +46,11 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
         }
       } else if (event.key === 'ArrowUp') {
         if (event.altKey) {
-          setCurrRow(row => row.clone().transposeOctave(cursorPos.current, 1))
+          move(cursorPos.current, 1);
         }
       } else if (event.key === 'ArrowDown') {
         if (event.altKey) {
-          setCurrRow(row => row.clone().transposeOctave(cursorPos.current, -1))
+          move(cursorPos.current, -1);
         }
       }
     };
