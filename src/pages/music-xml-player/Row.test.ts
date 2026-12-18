@@ -13,6 +13,7 @@ describe('Row Class', () => {
   describe('Constructor', () => {
     const set1 = ['0','1','2','3','4','5','6','7','8','9','T','E'];
     const set2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    const set3 = '0123456789TE';
     it('should initialize default correctly', () => {
       const row = new Row();
       expect(row.toString().split('')).toEqual(expect.arrayContaining(set1));
@@ -25,7 +26,7 @@ describe('Row Class', () => {
       const row3 = new Row(set2);
       expect(row1.toString()).toEqual(chromo);
 
-      const row2 = new Row('0123456789TE');
+      const row2 = new Row(set3);
       expect(row2.toString()).toEqual(chromo);
     });
   });

@@ -194,13 +194,19 @@ export class Row {
   }
   multiply(factor) {
     const pc0 = Row.#toInt(this.row[0]);
+    const oc5 = [0, 0, -1, 0, -1, 0, -1, -1, -1, -1, -1, -1];
+    const oc7 = [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1];
+    let index = 0;
     for (const entry of this.row) {
       const pc = Row.#toInt(entry);
       const newPc = pc0 + factor * (pc - pc0)
       entry.pc = mod12(newPc);
-      //entry.octave = Math.floor(newPc / 12);
-      //entry.octave = pc - pc0
-      entry.octave = 4;
+      if (factor === 5) {
+        entry.octave += oc5[index];
+      } else if (factor === 7) {
+        entry.octave += oc7[index];
+      }
+      index++;
     }
     return this;
   }

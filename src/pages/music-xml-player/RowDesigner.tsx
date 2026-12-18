@@ -151,6 +151,10 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
     currRow.reverse(1);
     setCurrRow(currRow.clone());
   };
+  const multiply = (factor) => {
+    currRow.multiply(factor);
+    setCurrRow(currRow.clone());
+  };
   
   return (
     <div>
@@ -158,6 +162,8 @@ export const RowDesigner = ({ row, setRow, handleRowUpdate }) => {
       <button type="button" onClick={transposeDown}>Down</button>
       <button type="button" onClick={invert}>Invert</button>
       <button type="button" onClick={reverse}>Reverse</button>
+      <button type="button" onClick={() => multiply(5)}>M5</button>
+      <button type="button" onClick={() => multiply(7)}>M7</button>
       <select onChange={e=>setCurrRow(row => row.clone().preferAccidental(e.target.value))}>
         {Object.entries(pitchMaps).map(([value, name]) => (<option value={value}>{name}</option>))}
       </select>
