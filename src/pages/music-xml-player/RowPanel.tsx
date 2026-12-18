@@ -16,6 +16,7 @@ import {
   ModalTrigger,
 } from '/src/components/Modal';
 import { RowDesigner } from './RowDesigner';
+import { PlacementDesigner } from './PlacementDesigner';
 
 const RowDropdown = ({ onNewRow }) => {
   const handleChange = (e) => {
@@ -47,12 +48,16 @@ export const RowPanel = ({ generate }) => {
     restDots: 0,
     index,
   })));
-  const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState('report.pdf');
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('report.pdf');
+  const [openPlacement, setOpenPlacement] = useState(false);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     //args.onOpenChange?.(next);
+  };
+  const handleOpenPlacementChange = (next: boolean) => {
+    setOpenPlacement(next);
   };
 
   const handleGenerate = (e, lo) => {
@@ -148,6 +153,19 @@ export const RowPanel = ({ generate }) => {
                 <button type="submit" className={styles.button}>
                   Save
                 </button>
+              </ModalFooter>
+            </form>
+          </ModalContent>
+        </Modal>
+        <Modal open={openPlacement} onOpenChange={handleOpenPlacementChange}>
+          <ModalTrigger>Edit Placement</ModalTrigger>
+          <ModalContent>
+            Placement Design
+            <ModalTitle>Placement Designer</ModalTitle>
+            <form>
+              <PlacementDesigner />
+              <ModalFooter>
+                <ModalClose>Cancel</ModalClose>
               </ModalFooter>
             </form>
           </ModalContent>

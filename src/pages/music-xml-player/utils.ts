@@ -67,16 +67,6 @@ const n = [
   { type: 4, dots: 0, dur: 1 },
   { type: 2, dots: 1, dur: 3 },
 ];
-const nt = {
-  breve: 'breve',
-  1: 'whole',
-  2: 'half',
-  4: 'quarter',
-  8: 'eighth',
-  16: '16th',
-  32: '32nd',
-  64: '64th',
-}
 export const noteLengths = [
   { type: 'breve', name: 'breve',   dur: [128,192,224,240] },
   { type: 1,       name: 'whole',   dur: [64,96,112,120] },
