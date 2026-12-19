@@ -210,38 +210,76 @@ export const foo3 = (row) => {
 
 export const foo2 = (row) => {
   const notes = row.pitches().map(({ step, alter, octave }) => `
-            <note>
-              <pitch>
-                <step>${step}</step>
-                <alter>${alter}</alter>
-                <octave>${octave}</octave>
-              </pitch>
-              <duration>16</duration>
-              <voice>1</voice>
-              <type>whole</type>
-              <staff>1</staff>
-            </note>
+    <note>
+      <pitch>
+        <step>${step}</step>
+        <alter>${alter}</alter>
+        <octave>${octave}</octave>
+      </pitch>
+      <duration>16</duration>
+      <voice>1</voice>
+      <type>whole</type>
+      <staff>1</staff>
+    </note>
   `);
-  return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0">
-    <part-list>
-      <score-part id="P1">
-        <score-instrument id="theInstrument">
-          <instrument-name>The Instrument</instrument-name>
-        </score-instrument>
-        <midi-instrument id="theInstrument">
-          <midi-channel>1</midi-channel>
-          <midi-program>41</midi-program>
-          <volume>100</volume>
-        </midi-instrument>
-      </score-part>
+  return `<?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <part-list>
+        <score-part id="P1">
+          <score-instrument id="theInstrument">
+            <instrument-name>The Instrument</instrument-name>
+          </score-instrument>
+          <midi-instrument id="theInstrument">
+            <midi-channel>1</midi-channel>
+            <midi-program>41</midi-program>
+            <volume>100</volume>
+          </midi-instrument>
+        </score-part>
       </part-list>
-        <part id="P1">
-          <measure number="1">
-            ${notes.join('')}
-          </measure>
-        </part>
-      </score-partwise>
-    `;
+      <part id="P1">
+        <measure number="1">
+          ${notes.join('')}
+        </measure>
+      </part>
+    </score-partwise>
+  `;
+};
+export const foo4 = (program) => {
+  const pitches = [{ step: 'C', alter: 0, octave: 4 }];
+  const notes = pitches.map(({ step, alter, octave }) => `
+    <note>
+      <pitch>
+        <step>${step}</step>
+        <alter>${alter}</alter>
+        <octave>${octave}</octave>
+      </pitch>
+      <duration>16</duration>
+      <voice>1</voice>
+      <type>whole</type>
+      <staff>1</staff>
+    </note>
+  `);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <part-list>
+        <score-part id="P1">
+          <score-instrument id="theInstrument">
+            <instrument-name>The Instrument</instrument-name>
+          </score-instrument>
+          <midi-instrument id="theInstrument">
+            <midi-channel>1</midi-channel>
+            <midi-program>41</midi-program>
+            <volume>100</volume>
+          </midi-instrument>
+        </score-part>
+      </part-list>
+      <part id="P1">
+        <measure number="1">
+          ${notes.join('')}
+        </measure>
+      </part>
+    </score-partwise>
+  `;
 };
 const _rows = [
 //'Composer', 'Piece', 'Starting Note', 'Pitch Classes (Relative to 0)', 'Structural Description',
