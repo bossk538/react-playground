@@ -9,6 +9,7 @@ const _work = (title) => {
   out.push(`</work>`);
   return out;
 };
+
 const _partList = (parts, meausre) => {
   const out = [];
   out.push(`<part-list>`);
@@ -31,42 +32,14 @@ const _partList = (parts, meausre) => {
   out.push(`</part-list>`);
   return out;
 };
+
 const partList = ['Violin 1'];
-const partList_ = ['Violin 1', 'Violin 2', 'Viola', 'Cello'];
 const ids = {
   'Violin 1': 'P1',
   'Violin 2': 'P2',
   'Viola': 'P3',
   'Cello': 'P4'
 };
-const n0 = [
-  { type: 4, dots: 1, dur: 30 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 4, dots: 1, dur: 30 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 8, dots: 0, dur: 10 },
-  { type: 4, dots: 1, dur: 30 },
-  { type: 16, dots: 0, dur: 5 },
-  { type: 16, dots: 0, dur: 5 },
-  { type: 2, dots: 0, dur: 40 },
-];
-const n = [
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 4, dots: 0, dur: 1 },
-  { type: 2, dots: 1, dur: 3 },
-];
 export const noteLengths = [
   { type: 'breve', name: 'breve',   dur: [128,192,224,240] },
   { type: 1,       name: 'whole',   dur: [64,96,112,120] },
@@ -77,24 +50,7 @@ export const noteLengths = [
   { type: 32,      name: '32nd',    dur: [2,3] },
   { type: 64,      name: '64th',    dur: [1] },
 ];
-const nn = [
-  { type: 'breve', dots: 0, dur: 128 },
-  { type: 'breve', dots: 1, dur: 192 },
-  { type: 1, dots: 0, dur: 64 },
-  { type: 1, dots: 1, dur: 96 },
-  { type: 2, dots: 0, dur: 32 },
-  { type: 2, dots: 1, dur: 48 },
-  { type: 4, dots: 0, dur: 16 },
-  { type: 4, dots: 1, dur: 24 },
-  { type: 8, dots: 0, dur: 8 },
-  { type: 8, dots: 1, dur: 12 },
-  { type: 16, dots: 0, dur: 4 },
-  { type: 16, dots: 1, dur: 6 },
-  { type: 32, dots: 0, dur: 2 },
-  { type: 32, dots: 1, dur: 3 },
-  { type: 64, dots: 0, dur: 1 },
-  { type: 64, dots: 1, dur: 1 },
-];
+
 const _notes = (row, part, measure, program, row2, lengths) => {
   const out = [];
   const pitches = row.pitches();
@@ -146,6 +102,7 @@ const _notes = (row, part, measure, program, row2, lengths) => {
   }
   return out;
 };
+
 const _part = (row, part, program, row2, nmeasures, lengths) => {
   const out = [];
   out.push(`<part id="${ids[part]}">`);
@@ -173,7 +130,6 @@ export const foo = (row, text, row2, nmeasures, lengths) => {
 };
 
 export const foo3 = (row) => {
-  const out = [];
   const notes = row.pitches().map(({ step, alter, octave }) => `
     <note>
       <staff>1</staff>
@@ -187,25 +143,24 @@ export const foo3 = (row) => {
       </pitch>
     </note>
   `);
-  out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
-  out.push(`<score-partwise version="4.0">`);
-  out.push(`  <part-list>`);
-  out.push(`    <score-part id="theToneRow">
-                    <midi-instrument id="P1-I1">
-                      <midi-channel>1</midi-channel>
-                      <midi-program>41</midi-program>
-                      <volume>100</volume>
-                    </midi-instrument>`);
-  out.push(`    </score-part`);
-  out.push(`  </part-list>`);
-  out.push(`  <part id="theToneRow">
-                <measure>
-                ${notes.join('')}
-                </measure>
-              </part>
-           `);
-  out.push(`</score-partwise>`);
-  return out.join('');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+    <score-partwise version="4.0">
+      <part-list>
+        <score-part id="theToneRow">
+          <midi-instrument id="P1-I1">
+            <midi-channel>1</midi-channel>
+            <midi-program>41</midi-program>
+            <volume>100</volume>
+          </midi-instrument>
+        </score-part>
+      </part-list>
+      <part id="theToneRow">
+        <measure>
+          ${notes.join('')}
+        </measure>
+      </part>
+    </score-partwise>`;
 };
 
 export const foo2 = (row) => {
@@ -244,21 +199,90 @@ export const foo2 = (row) => {
     </score-partwise>
   `;
 };
-export const foo4 = (program) => {
-  const pitches = [{ step: 'C', alter: 0, octave: 4 }];
-  const notes = pitches.map(({ step, alter, octave }) => `
-    <note>
-      <pitch>
-        <step>${step}</step>
-        <alter>${alter}</alter>
-        <octave>${octave}</octave>
-      </pitch>
-      <duration>16</duration>
-      <voice>1</voice>
-      <type>whole</type>
-      <staff>1</staff>
-    </note>
-  `);
+
+export const foo4 = (program: string) => {
+  const step = 'C';
+  const alter = 0;
+  const octave = 4;
+  const p = program.match(/(?:n(?:-*|\+*)|r|t)(?:1|2|4|8|16|32|64)\.*/gi);
+  const out = [];
+  let last = null;
+  for (const string of p) {
+    const [,type, plusMinus, length, dots] = string.match(/^(n|t|r)(\+*|-*)(1|2|4|8|16|32|64)([.]*)/);
+    const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.startsWith('+') ? plusMinus.length : 0;
+    const nDots = dots.length;
+    const result = {
+      type,
+      octaveChange,
+      length,
+      nDots,
+    };
+    if (type === 't') {
+      if (last.type === 'r') throw new Error('you can\'t tie a rest');
+      if (last.octaveChange !== 0) throw new Error('you can\'t do that');
+      if (last.type === 'n') last.tie = 'start';
+    } else if (type === 'n') {
+      if (last.type === 't') last.tie = 'end';
+    } else if (type === 'r') {
+      if (last.type === 't') last.tie = 'end';
+    }
+    out.push(result);
+    last = result;
+  };
+
+  const notes = out.map(({ type, octaveChange, length, nDots, tie }) => {
+    let pitch = '<rest />';
+    let tied = '';
+    if (type === 'n' || type === 't') {
+      pitch = `
+        <pitch>
+          <step>${step}</step>
+          <alter>${alter}</alter>
+          <octave>${octave + octaveChange}</octave>
+        </pitch>
+      `;
+    }
+    if (tie === 'start') {
+      tied = `
+        <tie type="start" />
+        <notations>
+          <tied type="start" />
+        </notations>
+      `;
+    }
+    if (type === 't') {
+      if (tie === 'end') {
+        tied = `
+          <tie type="stop" />
+          <tie type="start" />
+           <notations>
+            <tied type="stop" />
+            <tied type="start" />
+          </notations>
+        `;
+      } else {
+        tied = `
+          <tie type="stop" />
+          <notations>
+            <tied type="stop" />
+          </notations>
+        `;
+      }
+    }
+    const dots = Array.from({ length: nDots }).map(() => '<dot />').join('');
+    return `
+      <note>
+        ${pitch}
+        ${dots}
+        ${tied}
+        <duration>${length}</duration>
+        <type>${length}</type>
+        <voice>1</voice>
+        <staff>1</staff>
+      </note>
+    `;
+  });
+
   return `<?xml version="1.0" encoding="UTF-8"?>
     <score-partwise version="4.0">
       <part-list>
@@ -281,6 +305,7 @@ export const foo4 = (program) => {
     </score-partwise>
   `;
 };
+
 const _rows = [
 //'Composer', 'Piece', 'Starting Note', 'Pitch Classes (Relative to 0)', 'Structural Description',
   ['Arnold Schoenberg', 'Suite for Piano, Op. 25', 'E', '0 1 3 9 2 e 4 t 7 8 5 6', 'Landmark early row; structured so the final four notes can be reordered or transposed to spell out the B-A-C-H motif.'],
