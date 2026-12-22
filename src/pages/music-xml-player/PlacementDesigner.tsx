@@ -8,42 +8,13 @@ import { pitchMaps } from './Row';
 export const PlacementDesigner = ({ }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
-  const [currRow, setCurrRow] = useState();
+  const [program, setProgram] = useState('n+2.n+16n2t.n4r4.r8.n4t4t8t16r16n4');
+  const [musicXmlData, setMusicXmlData] = useState(null);
   
   const cursorPos = useRef(0);
   const divRef = useRef(null);
   const osmdRef = useRef(null);
   const playerRef = useRef(null);
-
-  useEffect(() => {
-    const handleKeydown = (event) => {
-      event.preventDefault(); // Prevent standard browser focus shifting
-      if (event.key === 'ArrowLeft') {
-        if (cursorPos.current > 0) {
-          cursorPos.current--;
-          osmdRef.current.cursor.previous();
-          if (event.altKey) {
-          }
-        }
-      } else if (event.key === 'ArrowRight') {
-        if (cursorPos.current < 11) {
-          if (event.altKey) {
-          } else {
-            osmdRef.current.cursor.next();
-          }
-          cursorPos.current++;
-        }
-      } else if (event.key === 'ArrowUp') {
-        if (event.altKey) {
-        }
-      } else if (event.key === 'ArrowDown') {
-        if (event.altKey) {
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeydown);
-    return () => window.removeEventListener('keydown', handleKeydown);
-  }, []);
 
   // 1. Initialize OSMD and Audio Player once on mount
   useEffect(() => {
@@ -75,7 +46,7 @@ export const PlacementDesigner = ({ }) => {
   // 2. Load and render new MusicXML files into both the visual and audio engines
   useEffect(() => {
     //if (musicXmlData && osmdRef.current && playerRef.current) {
-    const musicXmlData = foo4(undefined);
+    //console.log(`MXLD`, musicXmlData);
     if (musicXmlData && osmdRef.current) {
       setIsPlayerReady(false);
       setIsPlaying(false);
@@ -98,7 +69,7 @@ export const PlacementDesigner = ({ }) => {
           .catch((err) => console.error('Error loading file:', err));
       });
     }
-  }, [osmdRef.current, playerRef.current, currRow]);
+  }, [osmdRef.current, playerRef.current, musicXmlData]);
 
   // 4. Play/Pause Controller
   const handlePlayPause = async () => {
@@ -123,11 +94,52 @@ export const PlacementDesigner = ({ }) => {
     }
   };
 
+  const handleProgramChange = (e) => {
+    const newProgram = e.target.value;
+    setProgram(newProgram);
+  };
+
+  useEffect(() => {
+    const newXml = foo4(program);
+    if (newXml) {
+      setMusicXmlData(newXml)
+    }
+  }, [program]);
+
+  const handleKeydown = (event) => {
+    event.preventDefault(); // Prevent standard browser focus shifting
+    if (event.key === 'ArrowLeft') {
+      if (cursorPos.current > 0) {
+        cursorPos.current--;
+        osmdRef.current.cursor.previous();
+        if (event.altKey) {
+        }
+      }
+    } else if (event.key === 'ArrowRight') {
+      if (cursorPos.current < 11) {
+        if (event.altKey) {
+        } else {
+          osmdRef.current.cursor.next();
+        }
+        cursorPos.current++;
+      }
+    } else if (event.key === 'ArrowUp') {
+      if (event.altKey) {
+      }
+    } else if (event.key === 'ArrowDown') {
+      if (event.altKey) {
+      }
+    } else if (event.key === 'Escape') {
+      divRef.current.blur();
+      event.stopPropagation();
+    }
+  };
+
   return (
     <div>
-      <div ref={divRef} className={s.canvas} style={{ width: '100%' }} />
+      <label>Program <textarea rows={4} cols={50} value={program} onChange={handleProgramChange} /></label>
+      <div ref={divRef} className={s.canvas} style={{ width: '100%' }} tabIndex={0} onKeyDown={handleKeydown} />
       <button type="button" onClick={handlePlayPause}>Play/Pause</button>
-      <button type="button" onClick={() => setRow(currRow.clone())}>Update</button>
     </div>
   );
 };
