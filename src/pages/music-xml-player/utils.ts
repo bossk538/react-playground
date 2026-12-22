@@ -209,11 +209,11 @@ export const foo4 = (program: string) => {
   const step = 'C';
   const alter = 0;
   const octave = 4;
-  const p = program.match(/(?:n(?:-*|\+*)|r|t)(?:1|2|4|8|16|32|64)\.*/gi);
+  const p = program.match(/(?:n(?:-*|\+*)|r|t)(?:16|2|4|8|1|32|64|breve)\.*/gi);
   const out = [];
   let last = {};
   for (const string of p) {
-    const [,type, plusMinus, length, dots] = string.match(/^(n|t|r)(\+*|-*)(1|2|4|8|16|32|64)([.]*)/);
+    const [,type, plusMinus, length, dots] = string.match(/^(n|t|r)(\+*|-*)(16|2|4|8|1|32|64|breve)([.]*)/);
     const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.startsWith('+') ? plusMinus.length : 0;
     const nDots = dots.length;
     const result = {
