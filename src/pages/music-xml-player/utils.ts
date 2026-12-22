@@ -209,32 +209,43 @@ export const foo4 = (program: string) => {
   const step = 'C';
   const alter = 0;
   const octave = 4;
-  const p = program.match(/(?:n(?:-*|\+*)|r|t)(?:16|2|4|8|1|32|64|breve)\.*/gi);
+  const regex = /(n|t|r)(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
   const out = [];
   let last = {};
-  for (const string of p) {
-    const [,type, plusMinus, length, dots] = string.match(/^(n|t|r)(\+*|-*)(16|2|4|8|1|32|64|breve)([.]*)/);
-    const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.startsWith('+') ? plusMinus.length : 0;
-    const nDots = dots.length;
+  let consumed = 0;
+
+  for (const match of program.matchAll(regex)) {
+    const [token, type, plusMinus, matchedLength, dots] = match;
+    consumed += token.length;
+
+    const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.length;
+    const length = matchedLength || last.length; // no length given: reuse the previous one
+    if (!length) throw new Error(`"${token}" needs a length`);
+
     const result = {
       type,
       octaveChange,
       length,
-      nDots,
+      nDots: dots.length,
     };
+
     if (type === 't') {
+      if (!last.type) throw new Error('there is no note to tie to');
       if (last.type === 'r') throw new Error('you can\'t tie a rest');
-      if (last.octaveChange !== 0) throw new Error('you can\'t do that');
-      if (last.type === 'n') last.tie = 'start';
-      if (last.type === 't') last.tie = 'middle';
-    } else if (type === 'n') {
-      if (last.type === 't') last.tie = 'end';
-    } else if (type === 'r') {
-      if (last.type === 't') last.tie = 'end';
+      if (octaveChange !== 0) throw new Error('you can\'t change octave on a tie');
+      last.tie = last.type === 'n' ? 'start' : 'middle';
+    } else if (last.type === 't') {
+      last.tie = 'end';
     }
+
     out.push(result);
     last = result;
-  };
+  }
+
+  if (consumed !== program.length) {
+    throw new Error(`Unexpected input at ${consumed}: "${program.slice(consumed)}"`);
+  }
+  if (last.type === 't') last.tie = 'end';
 
   const notes = out.map(({ type, octaveChange, length, nDots, tie }) => {
     let pitch = '<rest />';
