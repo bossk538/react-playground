@@ -209,18 +209,18 @@ export const foo4 = (program: string) => {
   const step = 'C';
   const alter = 0;
   const octave = 4;
-  const regex = /(n|t|r)(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
+  const regex = /\s*(n|t|r)(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
   const out = [];
   let last = {};
   let consumed = 0;
 
   for (const match of program.matchAll(regex)) {
     const [token, type, plusMinus, matchedLength, dots] = match;
-    consumed += token.length;
+    consumed += token.length; // includes any leading whitespace
 
     const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.length;
     const length = matchedLength || last.length; // no length given: reuse the previous one
-    if (!length) throw new Error(`"${token}" needs a length`);
+    if (!length) throw new Error(`"${token.trim()}" needs a length`);
 
     const result = {
       type,
@@ -242,8 +242,9 @@ export const foo4 = (program: string) => {
     last = result;
   }
 
-  if (consumed !== program.length) {
-    throw new Error(`Unexpected input at ${consumed}: "${program.slice(consumed)}"`);
+  const rest = program.slice(consumed).trimStart();
+  if (rest) {
+    throw new Error(`Unexpected input at ${program.length - rest.length}: "${rest}"`);
   }
   if (last.type === 't') last.tie = 'end';
 
