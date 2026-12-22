@@ -205,28 +205,41 @@ export const foo2 = (row) => {
   `;
 };
 
-export const foo4 = (program: string) => {
+export const foo4 = (program: string, row: Row, start: number, length: number) => {
   const step = 'C';
   const alter = 0;
   const octave = 4;
-  const regex = /\s*(n|t|r)(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
+  const regex = /\s*(n+|t|r|\[\d+\])(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
   const out = [];
   let last = {};
   let consumed = 0;
+  const pitches = row.pitches().slice(start);
 
   for (const match of program.matchAll(regex)) {
-    const [token, type, plusMinus, matchedLength, dots] = match;
+    const [token, rawType, plusMinus, matchedLength, dots] = match;
     consumed += token.length; // includes any leading whitespace
 
     const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.length;
     const length = matchedLength || last.length; // no length given: reuse the previous one
     if (!length) throw new Error(`"${token.trim()}" needs a length`);
+    let pitchNumber = 0;
+    let type = rawType;
+    if (rawType.startsWith('[')) {
+      type = 'n';
+      pitchNumber = Number(rawType.replace(/\D/g, ''));
+    } else if (rawType.startsWith('n')) {
+      type = 'n';
+      pitchNumber = rawType.length - 1;
+    } else if (rawType === 't') {
+      pitchNumber = last.pitchNumber;
+    }
 
     const result = {
       type,
       octaveChange,
       length,
       nDots: dots.length,
+      pitchNumber,
     };
 
     if (type === 't') {
@@ -248,10 +261,11 @@ export const foo4 = (program: string) => {
   }
   if (last.type === 't') last.tie = 'end';
 
-  const notes = out.map(({ type, octaveChange, length, nDots, tie }) => {
+  const notes = out.map(({ type, octaveChange, length, nDots, tie, pitchNumber }) => {
     let pitch = '<rest />';
     let tied = '';
     if (type === 'n' || type === 't') {
+      const { step, alter, octave } = pitches[pitchNumber];
       pitch = `
             <pitch>
               <step>${step}</step>

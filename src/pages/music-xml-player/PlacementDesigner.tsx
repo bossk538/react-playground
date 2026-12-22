@@ -5,11 +5,13 @@ import * as s from './MusicXMLPlayer.css';
 import { foo4 } from './utils';
 import { pitchMaps } from './Row';
 
-export const PlacementDesigner = ({ }) => {
+export const PlacementDesigner = ({ row }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [program, setProgram] = useState('n+2.n+16n2t.n4r4.r8.n4t4t8t16r16n4');
   const [musicXmlData, setMusicXmlData] = useState(null);
+  const [start, setStart] = useState(0);
+  const [length, setLength] = useState(3);
   
   const cursorPos = useRef(0);
   const divRef = useRef(null);
@@ -100,7 +102,12 @@ export const PlacementDesigner = ({ }) => {
   };
 
   useEffect(() => {
-    const newXml = foo4(program);
+    let newXml;
+    try {
+      newXml = foo4(program, row, start, length);
+    } catch (e) {
+      console.warn(e.message);
+    }
     if (newXml) {
       setMusicXmlData(newXml)
     }
@@ -135,9 +142,19 @@ export const PlacementDesigner = ({ }) => {
     }
   };
 
+  const handleStartPosition = (e) => {
+    setStart(e.target.value);
+  };
+
+  const handleNumberNotes = (e) => {
+    setLength(e.target.value);
+  };
+
   return (
     <div>
       <label>Program <textarea rows={4} cols={50} value={program} onChange={handleProgramChange} /></label>
+      <label>Start position <input type="number" value={start} min={0} max={11} onChange={handleStartPosition} /></label>
+      <label>Number of PCs <input type="number" value={length} min={1} max={12 - start} onChange={handleNumberNotes} /></label>
       <div ref={divRef} className={s.canvas} style={{ width: '100%' }} tabIndex={0} onKeyDown={handleKeydown} />
       <button type="button" onClick={handlePlayPause}>Play/Pause</button>
     </div>

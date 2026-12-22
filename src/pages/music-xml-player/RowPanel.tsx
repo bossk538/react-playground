@@ -163,7 +163,7 @@ export const RowPanel = ({ generate }) => {
             Placement Design
             <ModalTitle>Placement Designer</ModalTitle>
             <form>
-              <PlacementDesigner />
+              <PlacementDesigner row={row} />
               <ModalFooter>
                 <ModalClose>Cancel</ModalClose>
               </ModalFooter>
