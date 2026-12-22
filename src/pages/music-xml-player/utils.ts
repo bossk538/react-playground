@@ -50,6 +50,10 @@ export const noteLengths = [
   { type: 32,      name: '32nd',    dur: [2,3] },
   { type: 64,      name: '64th',    dur: [1] },
 ];
+const revNoteLengths = noteLengths.reduce((acc, curr) => {
+  acc[curr.type] = curr;
+  return acc;
+}, {});
 
 const _notes = (row, part, measure, program, row2, lengths) => {
   const out = [];
@@ -146,6 +150,7 @@ export const foo3 = (row) => {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
     <score-partwise version="4.0">
+      <part-name>C</part-name>
       <part-list>
         <score-part id="theToneRow">
           <midi-instrument id="P1-I1">
@@ -206,7 +211,7 @@ export const foo4 = (program: string) => {
   const octave = 4;
   const p = program.match(/(?:n(?:-*|\+*)|r|t)(?:1|2|4|8|16|32|64)\.*/gi);
   const out = [];
-  let last = null;
+  let last = {};
   for (const string of p) {
     const [,type, plusMinus, length, dots] = string.match(/^(n|t|r)(\+*|-*)(1|2|4|8|16|32|64)([.]*)/);
     const octaveChange = plusMinus.startsWith('-') ? -plusMinus.length : plusMinus.startsWith('+') ? plusMinus.length : 0;
@@ -221,6 +226,7 @@ export const foo4 = (program: string) => {
       if (last.type === 'r') throw new Error('you can\'t tie a rest');
       if (last.octaveChange !== 0) throw new Error('you can\'t do that');
       if (last.type === 'n') last.tie = 'start';
+      if (last.type === 't') last.tie = 'middle';
     } else if (type === 'n') {
       if (last.type === 't') last.tie = 'end';
     } else if (type === 'r') {
@@ -235,52 +241,49 @@ export const foo4 = (program: string) => {
     let tied = '';
     if (type === 'n' || type === 't') {
       pitch = `
-        <pitch>
-          <step>${step}</step>
-          <alter>${alter}</alter>
-          <octave>${octave + octaveChange}</octave>
-        </pitch>
-      `;
+            <pitch>
+              <step>${step}</step>
+              <alter>${alter}</alter>
+              <octave>${octave + octaveChange}</octave>
+            </pitch>`;
     }
     if (tie === 'start') {
       tied = `
-        <tie type="start" />
-        <notations>
-          <tied type="start" />
-        </notations>
+            <tie type="start" />
+            <notations>
+              <tied type="start" />
+            </notations>
       `;
     }
     if (type === 't') {
-      if (tie === 'end') {
+      if (tie === 'middle') {
         tied = `
-          <tie type="stop" />
-          <tie type="start" />
-           <notations>
-            <tied type="stop" />
-            <tied type="start" />
-          </notations>
+              <tie type="stop" />
+              <tie type="start" />
+              <notations>
+                <tied type="stop" />
+                <tied type="start" />
+              </notations>
         `;
       } else {
         tied = `
-          <tie type="stop" />
-          <notations>
-            <tied type="stop" />
-          </notations>
+              <tie type="stop" />
+              <notations>
+                <tied type="stop" />
+              </notations>
         `;
       }
     }
     const dots = Array.from({ length: nDots }).map(() => '<dot />').join('');
+    const noteType = revNoteLengths[length];
+    const duration = noteType.dur?.[dots] ?? 1;
     return `
-      <note>
-        ${pitch}
-        ${dots}
-        ${tied}
-        <duration>${length}</duration>
-        <type>${length}</type>
-        <voice>1</voice>
-        <staff>1</staff>
-      </note>
-    `;
+          <note>${pitch}${dots}${tied}
+            <duration>${duration}</duration>
+            <type>${noteType.name ?? 'whole'}</type>
+            <voice>1</voice>
+            <staff>1</staff>
+          </note>`;
   });
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -299,11 +302,17 @@ export const foo4 = (program: string) => {
       </part-list>
       <part id="P1">
         <measure number="1">
+          <attributes>
+            <divisions>8</divisions>
+            <clef>
+              <sign>G</sign>
+              <line>2</line>
+            </clef>
+          </attributes>
           ${notes.join('')}
         </measure>
       </part>
-    </score-partwise>
-  `;
+    </score-partwise>`;
 };
 
 const _rows = [
