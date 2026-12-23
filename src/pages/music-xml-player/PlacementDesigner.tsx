@@ -47,8 +47,6 @@ export const PlacementDesigner = ({ row }) => {
 
   // 2. Load and render new MusicXML files into both the visual and audio engines
   useEffect(() => {
-    //if (musicXmlData && osmdRef.current && playerRef.current) {
-    //console.log(`MXLD`, musicXmlData);
     if (musicXmlData && osmdRef.current) {
       setIsPlayerReady(false);
       setIsPlaying(false);

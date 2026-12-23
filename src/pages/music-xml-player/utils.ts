@@ -209,11 +209,13 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
   const step = 'C';
   const alter = 0;
   const octave = 4;
-  const regex = /\s*(n+|t|r|\[\d+\])(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
+  const regex = /\s*(n+|t|r|\[\d+\]|m)(\++|-+|)(16?|2|4|8|32|64|breve|)(\.*)/gy;
   const out = [];
   let last = {};
   let consumed = 0;
   const pitches = row.pitches().slice(start);
+  let currentMeasure = [];
+  const measures = [currentMeasure];
 
   for (const match of program.matchAll(regex)) {
     const [token, rawType, plusMinus, matchedLength, dots] = match;
@@ -234,6 +236,8 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
       pitchNumber = last.pitchNumber;
     }
 
+    if (pitchNumber >= length) throw new Error(`pitch number must be in range of 0 to ${length - 1}`);
+
     const result = {
       type,
       octaveChange,
@@ -251,7 +255,13 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
       last.tie = 'end';
     }
 
-    out.push(result);
+    if (type === 'm') {
+      if (currentMeasure.length === 0) throw new Error(`you can't have an empty measure`);
+      currentMeasure = [];
+      measures.push(currentMeasure);
+    } else {
+      currentMeasure.push(result);
+    }
     last = result;
   }
 
@@ -261,7 +271,7 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
   }
   if (last.type === 't') last.tie = 'end';
 
-  const notes = out.map(({ type, octaveChange, length, nDots, tie, pitchNumber }) => {
+  const noteMap = ({ type, octaveChange, length, nDots, tie, pitchNumber }) => {
     let pitch = '<rest />';
     let tied = '';
     if (type === 'n' || type === 't') {
@@ -310,7 +320,32 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
             <voice>1</voice>
             <staff>1</staff>
           </note>`;
-  });
+  };
+
+  const measureMap = (measure, index) => {
+    const notes = measure.map(noteMap);
+    let attributes = '';
+    if (index === 0) {
+      attributes = `
+          <attributes>
+            <divisions>8</divisions>
+            <clef>
+              <sign>G</sign>
+              <line>2</line>
+            </clef>
+          </attributes>
+	  `;
+    }
+    return `
+        <measure number="${index + 1}">
+	  ${attributes}
+          ${notes.join('')}
+        </measure>
+    `;
+  };
+
+  const notes = measures.flat(1).map(noteMap);
+  const part = measures.map(measureMap);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
     <score-partwise version="4.0">
@@ -327,16 +362,7 @@ export const foo4 = (program: string, row: Row, start: number, length: number) =
         </score-part>
       </part-list>
       <part id="P1">
-        <measure number="1">
-          <attributes>
-            <divisions>8</divisions>
-            <clef>
-              <sign>G</sign>
-              <line>2</line>
-            </clef>
-          </attributes>
-          ${notes.join('')}
-        </measure>
+        ${part}
       </part>
     </score-partwise>`;
 };
