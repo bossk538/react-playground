@@ -2,6 +2,8 @@
 
 A collection of interactive React and TypeScript projects, built with Vite and served from a single app. It includes games, simulations, audio and music tools, and a small component library.
 
+> **Work in progress.** Everything here is an ongoing experiment, so expect unfinished features and rough edges.
+
 ## Projects
 
 | Project | Route | What it does |
@@ -15,7 +17,7 @@ A collection of interactive React and TypeScript projects, built with Vite and s
 | Liquid Glass | `/liquid-glass` | A glass-style interface experiment with a tree view. |
 | Canvas | `/canvas` | A canvas animation and video experiment. |
 | Button Demo | `/button-demo` | Shows the button component across brands, sizes, and light and dark modes. |
-| Simulate Purchase | `/banking-cc-app-purchase` | Work in progress: a purchase form for [banking-cc-app](https://github.com/bossk538/banking-cc-app). |
+| Simulate Purchase | `/banking-cc-app-purchase` | A simulated purchase form for [banking-cc-app](https://github.com/bossk538/banking-cc-app). |
 
 ## Getting started
 
