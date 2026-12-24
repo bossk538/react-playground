@@ -1,73 +1,61 @@
-# React + TypeScript + Vite
+# react-playground
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A collection of interactive React and TypeScript projects, built with Vite and served from a single app. It includes games, simulations, audio and music tools, and a small component library.
 
-Currently, two official plugins are available:
+## Projects
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Project | Route | What it does |
+|---|---|---|
+| MusicXML Player | `/music-xml-player` | Displays and plays MusicXML scores. Includes tools for building 12-tone rows, transforming them (transpose, invert, reverse, M5/M7), and turning them into scores. |
+| Cellular Automata | `/cellular-automata` | Runs Conway's Game of Life and other automata, with configurable grids, neighborhoods, and colors. Can use an image as the starting state. |
+| Sound Generator | `/sound-generator` | Generates sine tones with adjustable frequency, volume, and stereo pan. |
+| 2048 | `/2048` | The sliding-tile game, with a saved game and best score. Saving needs the backend described below. |
+| Tic-tac-toe II | `/tic-tac-toe2` | Tic-tac-toe for four players on a 5×4 board. |
+| Asteroids | `/asteroids` | An animation of randomly shaped, drifting asteroids. |
+| Liquid Glass | `/liquid-glass` | A glass-style interface experiment with a tree view. |
+| Canvas | `/canvas` | A canvas animation and video experiment. |
+| Button Demo | `/button-demo` | Shows the button component across brands, sizes, and light and dark modes. |
+| Simulate Purchase | `/banking-cc-app-purchase` | Work in progress: a purchase form for [banking-cc-app](https://github.com/bossk538/banking-cc-app). |
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+You'll need Node.js 22 or later.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone https://github.com/bossk538/react-playground.git
+cd react-playground
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Then open http://localhost:5173.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Backend for 2048
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2048 saves its game state and best score through [flask-project](https://github.com/bossk538/flask-project), a Flask API backed by MongoDB. The game expects it at `http://localhost:5000`.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm start` | Start the development server and make it available on your network |
+| `npm run build` | Type-check and build for production |
+| `npm test` | Run the unit tests |
+| `npm run storybook` | Browse the components in Storybook on port 6006 |
+| `npm run lint` | Run ESLint |
+
+## Project structure
+
 ```
+src/
+├── 2048/         # React version of 2048
+├── components/   # Shared components and their Storybook stories
+├── pages/        # One folder per project
+├── theme/        # Theme provider
+└── tokens/       # Design tokens for brands and light/dark modes
+```
+
+## Credits
+
+2048 is based on the [original game](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli, used under the [MIT License](src/pages/2048/LICENSE.txt).
