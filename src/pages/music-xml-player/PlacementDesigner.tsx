@@ -12,6 +12,9 @@ export const PlacementDesigner = ({ row }) => {
   const [musicXmlData, setMusicXmlData] = useState(null);
   const [start, setStart] = useState(0);
   const [length, setLength] = useState(3);
+  const [unitsPerMeasure, setUnitsPerMeasure] = useState(1);
+  const [name, setName] = useState('');
+  const [variant, setVariant] = useState(0);
   
   const cursorPos = useRef(0);
   const divRef = useRef(null);
@@ -153,6 +156,9 @@ export const PlacementDesigner = ({ row }) => {
       <label>Program <textarea rows={4} cols={50} value={program} onChange={handleProgramChange} /></label>
       <label>Start position <input type="number" value={start} min={0} max={11} onChange={handleStartPosition} /></label>
       <label>Number of PCs <input type="number" value={length} min={1} max={12 - start} onChange={handleNumberNotes} /></label>
+      <label>Units per measure <input type="number" value={unitsPerMeasure} min={1} max={32} onChange={e => setUnitsPerMeasure(e.target.value)} disabled={/m/.test(program)} /></label>
+      <label>Name <input type="text" value={name} onChange={e => setName(e.target.value)} /></label>
+      <label>Variant <input type="number" value={variant} min={0} onChange={e => setVariant(e.target.value)} /></label>
       <div ref={divRef} className={s.canvas} style={{ width: '100%' }} tabIndex={0} onKeyDown={handleKeydown} />
       <button type="button" onClick={handlePlayPause}>Play/Pause</button>
     </div>
