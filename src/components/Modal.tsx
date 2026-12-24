@@ -11,7 +11,7 @@ import {
   useMergeRefs,
   useRole,
 } from "@floating-ui/react";
-import * as styles from "./modal.css";
+import * as styles from "./Modal.css";
 
 const cx = (...classes: Array<string | false | undefined>) =>
   classes.filter(Boolean).join(" ");

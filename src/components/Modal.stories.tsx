@@ -10,7 +10,7 @@ import {
   ModalTitle,
   ModalTrigger,
 } from "./Modal";
-import * as styles from "./modal.css";
+import * as styles from "./Modal.css";
 
 const meta = {
   title: "Components/Modal",

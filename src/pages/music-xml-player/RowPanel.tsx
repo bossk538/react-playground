@@ -5,7 +5,7 @@ import { Button } from '/src/components/Button';
 import { NoteEntry } from './NoteEntry';
 import './style.css';
 import * as s from './MusicXMLPlayer.css';
-import * as styles from '/src/components/modal.css';
+import * as styles from '/src/components/Modal.css';
 import {
   Modal,
   ModalClose,
