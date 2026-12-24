@@ -71,6 +71,7 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
+    "node-gyp@9.4.1": true,
     "gl@8.1.6": true
   }
 }
