@@ -67,7 +67,7 @@ const _notes = (row, part, measure, program, row2, lengths, mapping) => {
       row.invert();
     } else if (t === 'r') {
       row.reverse();
-    } else if (t === 'X') {
+    } else if (t === 'x') {
       row.permute(mapping);
     } else if (t === 'c') {
       row.compose1(row2);
