@@ -51,6 +51,7 @@ export const RowPanel = ({ generate }) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('report.pdf');
   const [openPlacement, setOpenPlacement] = useState(false);
+  const [mappingType, setMappingType] = useState('position');
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -62,7 +63,8 @@ export const RowPanel = ({ generate }) => {
 
   const handleGenerate = (e, lo) => {
     const row2 = createRow2(row);
-    const xmlData = foo(row.clone(), program, row2, nmeasures, lo ?? lengths);
+    const mapping = mappingType === 'position' ? new PositionMap(row, row2) : new PitchMap(row, row2);
+    const xmlData = foo(row.clone(), program, row2, nmeasures, lo ?? lengths, mapping);
     generate(xmlData);
   };
   const handleRow2 = (e) => {

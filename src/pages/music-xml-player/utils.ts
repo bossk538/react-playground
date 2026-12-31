@@ -55,7 +55,7 @@ const revNoteLengths = noteLengths.reduce((acc, curr) => {
   return acc;
 }, {});
 
-const _notes = (row, part, measure, program, row2, lengths) => {
+const _notes = (row, part, measure, program, row2, lengths, mapping) => {
   const out = [];
   const pitches = row.pitches();
   for (const t of program) {
@@ -67,6 +67,8 @@ const _notes = (row, part, measure, program, row2, lengths) => {
       row.invert();
     } else if (t === 'r') {
       row.reverse();
+    } else if (t === 'X') {
+      row.permute(mapping);
     } else if (t === 'c') {
       row.compose1(row2);
     } else if (/^-?\d+$/.test(t)) {
@@ -107,19 +109,19 @@ const _notes = (row, part, measure, program, row2, lengths) => {
   return out;
 };
 
-const _part = (row, part, program, row2, nmeasures, lengths) => {
+const _part = (row, part, program, row2, nmeasures, lengths, mapping) => {
   const out = [];
   out.push(`<part id="${ids[part]}">`);
   for (let measure = 1; measure <= nmeasures; measure++) {
     out.push(`<measure number="${measure}">`);
-    out.push(..._notes(row, part, measure, program, row2, lengths));
+    out.push(..._notes(row, part, measure, program, row2, lengths, mapping));
     out.push(`</measure>`);
   }
   out.push(`</part>`);
   return out;
 };
 
-export const foo = (row, text, row2, nmeasures, lengths) => {
+export const foo = (row, text, row2, nmeasures, lengths, mapping) => {
   const program = text.split(' ');
   const out = [];
   out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
@@ -127,7 +129,7 @@ export const foo = (row, text, row2, nmeasures, lengths) => {
   out.push(..._work('Untitled'));
   out.push(..._partList(partList));
   for (const part of partList) {
-    out.push(..._part(row, part, program, row2, nmeasures, lengths));
+    out.push(..._part(row, part, program, row2, nmeasures, lengths, mapping));
   }
   out.push(`</score-partwise>`);
   return out.join('');

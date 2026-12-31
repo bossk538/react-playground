@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Row, chromatic, combine1, combine2 } from './Row';
+import { Row, chromatic, PositionMap, PitchMap } from './Row';
 
 describe('Row Class', () => {
   let row; //: Row;
@@ -148,9 +148,11 @@ describe('Row Class', () => {
     it('should swap pitches', () => {
       const row1 = new Row('0123456789TE');
       const row2 = new Row('ET9876543210');
-      expect(combine1(row1, row2).toString()).toEqual('0123456789TE');
-      expect(combine2(row1, row2).toString()).toEqual('0123456789TE');
+      const row3 = new Row('ET9876543210');
+      const positionMap = new PositionMap(row1, row2);
+      const pitchMap = new PitchMap(row1, row2);
+      expect(positionMap.apply(row3).toString()).toEqual('0123456789TE');
+      expect(pitchMap.apply(row3).toString()).toEqual('0123456789TE');
     });
-  });
   });
 });

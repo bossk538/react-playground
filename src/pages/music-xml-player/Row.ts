@@ -132,44 +132,30 @@ const numMap = num => ({
   pc: num,
   octave: 4,
 });
-export const combine1 = (row1, row2) => {
-  return row1.getPitchClasses().map(pc => row2.getPitchClass(pc));
-};
-export const combine2 = (row1, row2) => {
-  return row1.getPitchClasses().map(pc => row2.getPitchClasses().findIndex(n => n === pc));
-};
+
 export class PitchMap {
   constructor(row1: Row, row2: Row) {
-    
-  }
-  map(row: Row) {
-    const newRow = [];
+    this.map = new Map();
     for (let i = 0; i < 12; i++) {
-      const pc = row.getPitchClass(i);
-      const mapped = this.row[pc];
-      newRow.push({...mapped});
+      this.map.set(row1.getPitchClass(i), row2.getPitchClass(i));
     }
-    this.row = newRow;
-    return this;
+  }
+  apply(row: Row): Row {
+    const newRow = row.clone();
+    for (const item of newRow.row) {
+      item.pc = this.map.get(item.pc);
+    }
+    return newRow;
   }
 }
+
 export class PositionMap {
   constructor(row1: Row, row2: Row) {
+    this.indices = row1.row.map(({ pc: pc1 }) => row2.row.findIndex(({ pc: pc2 }) => pc1 === pc2));
   }
-  map(row: Row) {
-  }
-  applyPermutation(str1, str2, str3) {
-    const result = [];
-
-    for (let i = 0; i < str2.length; i++) {
-      // 1. Find where the current character of str2 was originally located in str1
-      const originalIndex = str1.indexOf(str2[i]);
-
-      // 2. Grab the character from that same original position in str3
-      result.push(str3[originalIndex]);
-    }
-
-    return result;
+  apply(row: Row): Row {
+    const init = this.indices.map(index => row.row[index]);
+    return new Row(init, row.options);
   }
 }
 
@@ -179,7 +165,8 @@ export class Row {
       this.row = init.split('').map(charMap);
     } else if (Array.isArray(init)) {
       if (typeof init[0] === 'object') {
-        throw new Error('Not implemented');
+        //throw new Error('Not implemented');
+	this.row = structuredClone(init);
       } else if (typeof init[0] === 'number') {
         this.row = init.map(numMap);
       } else if (typeof init[0] === 'string') {
@@ -276,6 +263,11 @@ export class Row {
         octave,
       };
     });
+  }
+  permute(mapping) {
+    const r = mapping.apply(this);
+    this.row = r.row;
+    return this;
   }
   preferAccidental(prefer) {
     this.options ??= {};
