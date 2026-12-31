@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { OpenSheetMusicDisplay as OSMD } from 'opensheetmusicdisplay';
 import AudioPlayer from 'osmd-audio-player';
 import * as s from './MusicXMLPlayer.css';
@@ -151,6 +151,24 @@ export const PlacementDesigner = ({ row }) => {
     setLength(e.target.value);
   };
 
+  const [saved, setSaved] = useState();
+  useEffect(() => {
+    const options = localStorage.getItem('placement_designs') ?? [];
+    setSaved(options);
+  }, []);
+  const handleSetSaved = (e) => {
+    console.log(e);
+  };
+  const handleSave = () => {
+    if (saved.find(item => item.name === name)) {
+      confirm('Overwrite?');
+    }
+    const newSaved = [...saved];
+    newSaved.push({ name, value: program });
+    setSaved(newSaved);
+    localStorage.setItem('placement_designs', newSaved);
+  };
+
   return (
     <div>
       <label>Program <textarea rows={4} cols={50} value={program} onChange={handleProgramChange} /></label>
@@ -159,8 +177,10 @@ export const PlacementDesigner = ({ row }) => {
       <label>Units per measure <input type="number" value={unitsPerMeasure} min={1} max={32} onChange={e => setUnitsPerMeasure(e.target.value)} disabled={/m/.test(program)} /></label>
       <label>Name <input type="text" value={name} onChange={e => setName(e.target.value)} /></label>
       <label>Variant <input type="number" value={variant} min={0} onChange={e => setVariant(e.target.value)} /></label>
+      {saved?.length > 0 && <label>Saved Placement Designs<select onChange={handleSetSaved}>{saved.map(item => (<option>{item.name}</option>))}</select></label>}
       <div ref={divRef} className={s.canvas} style={{ width: '100%' }} tabIndex={0} onKeyDown={handleKeydown} />
       <button type="button" onClick={handlePlayPause}>Play/Pause</button>
+      <button type="button" disabled={name === ''} onClick={handleSave}>Save</button>
     </div>
   );
 };

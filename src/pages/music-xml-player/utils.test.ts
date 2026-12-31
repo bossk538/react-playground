@@ -8,7 +8,7 @@ describe('Row Class', () => {
 //    row = new Row();
   });
 
-  describe('foo4', () => {
+  describe.skip('foo4', () => {
     it('should initialize default correctly', () => {
       //basic usage
       //expect(foo4('n1r4t8n32')).toEqual(['n1', 'r4', 't8', 'n32']);

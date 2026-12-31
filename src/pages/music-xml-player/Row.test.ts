@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Row, chromatic } from './Row';
+import { Row, chromatic, combine1, combine2 } from './Row';
 
 describe('Row Class', () => {
   let row; //: Row;
@@ -105,13 +105,22 @@ describe('Row Class', () => {
       expect(row.reverse().toString()).toEqual(chromo);
     });
   });
-  describe('compose()', () => {
-    it('should compose two rows', () => {
+  describe('compose1()', () => {
+    it('should compose1 two rows', () => {
       const row1 = new Row('0123456789TE');
       const row2 = new Row('123456789TE0');
-      expect(row1.compose(row2).toString()).toEqual('123456789TE0');
-      expect(row1.compose(row2).toString()).toEqual('23456789TE01');
-      expect(row1.compose(row2).toString()).toEqual('3456789TE012');
+      expect(row1.compose1(row2).toString()).toEqual('123456789TE0');
+      expect(row1.compose1(row2).toString()).toEqual('23456789TE01');
+      expect(row1.compose1(row2).toString()).toEqual('3456789TE012');
+    });
+  });
+  describe('compose2()', () => {
+    it('should compose2 two rows', () => {
+      const row1 = new Row('0123456789TE');
+      const row2 = new Row('ET9876543210');
+      expect(row1.compose2(row2).toString()).toEqual('ET9876543210');
+      expect(row1.compose2(row2).toString()).toEqual('0123456789TE');
+      expect(row1.compose2(row2).toString()).toEqual('ET9876543210');
     });
   });
   describe('octave placement', () => {
@@ -134,5 +143,14 @@ describe('Row Class', () => {
       row.swap(4, 3);
       expect(row.toString()).toEqual('0123456789TE');
     });
+  });
+  describe('combine1 and combine2', () => {
+    it('should swap pitches', () => {
+      const row1 = new Row('0123456789TE');
+      const row2 = new Row('ET9876543210');
+      expect(combine1(row1, row2).toString()).toEqual('0123456789TE');
+      expect(combine2(row1, row2).toString()).toEqual('0123456789TE');
+    });
+  });
   });
 });

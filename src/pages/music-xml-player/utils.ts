@@ -68,7 +68,7 @@ const _notes = (row, part, measure, program, row2, lengths) => {
     } else if (t === 'r') {
       row.reverse();
     } else if (t === 'c') {
-      row.compose(row2);
+      row.compose1(row2);
     } else if (/^-?\d+$/.test(t)) {
       row.transpose(Number(t));
     }  
