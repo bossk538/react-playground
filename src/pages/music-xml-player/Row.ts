@@ -303,26 +303,6 @@ export class Row {
   pitchesXml() {
     return this.row.map(Row.#pitchXml);
   }
-  compose1(row) {
-    const newRow = [];
-    for (let i = 0; i < 12; i++) {
-      const pc = row.getPitchClass(i);
-      const mapped = this.row[pc];
-      newRow.push({...mapped});
-    }
-    this.row = newRow;
-    return this;
-  }
-  compose2(row) {
-    const newRow = [];
-    for (let i = 0; i < 12; i++) {
-      const pc = row.getPitchClass(i);
-      const mapped = this.row[pc];
-      newRow.push({...mapped});
-    }
-    this.row = newRow;
-    return this;
-  }
   getPitchClass(i) {
     return this.row[i].pc;
   }

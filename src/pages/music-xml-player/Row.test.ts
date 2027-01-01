@@ -105,24 +105,6 @@ describe('Row Class', () => {
       expect(row.reverse().toString()).toEqual(chromo);
     });
   });
-  describe('compose1()', () => {
-    it('should compose1 two rows', () => {
-      const row1 = new Row('0123456789TE');
-      const row2 = new Row('123456789TE0');
-      expect(row1.compose1(row2).toString()).toEqual('123456789TE0');
-      expect(row1.compose1(row2).toString()).toEqual('23456789TE01');
-      expect(row1.compose1(row2).toString()).toEqual('3456789TE012');
-    });
-  });
-  describe('compose2()', () => {
-    it('should compose2 two rows', () => {
-      const row1 = new Row('0123456789TE');
-      const row2 = new Row('ET9876543210');
-      expect(row1.compose2(row2).toString()).toEqual('ET9876543210');
-      expect(row1.compose2(row2).toString()).toEqual('0123456789TE');
-      expect(row1.compose2(row2).toString()).toEqual('ET9876543210');
-    });
-  });
   describe('octave placement', () => {
     it('should give octaves', () => {
       const row = new Row('01392E4T7856');
