@@ -131,7 +131,7 @@ describe('Row Class', () => {
       expect(row.invert().getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
       
       const row1 = new Row('0123456789TE');
-      expect(row1.multiply(5).getOctaves()).toEqual([4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+      expect(row1.multiply(5).getOctaves()).toEqual([4, 4, 3, 4, 3, 4, 3, 3, 3, 3, 3, 3]);
     });
   });
   describe('swap', () => {
@@ -141,18 +141,25 @@ describe('Row Class', () => {
       row.swap(2, 1);
       row.swap(3, 2);
       row.swap(4, 3);
-      expect(row.toString()).toEqual('0123456789TE');
+      expect(row.toString()).toEqual('1234056789TE');
     });
   });
-  describe('combine1 and combine2', () => {
-    it('should swap pitches', () => {
+  describe('Apply Permutations', () => {
+    it('should permute by position', () => {
       const row1 = new Row('0123456789TE');
-      const row2 = new Row('ET9876543210');
+      const row2 = new Row('1032547698ET');
       const row3 = new Row('ET9876543210');
       const positionMap = new PositionMap(row1, row2);
+
+      expect(positionMap.apply(row3).toString()).toEqual('TE8967452301');
+    });
+    it('should permute by pitch class', () => {
+      const row1 = new Row('0123456789TE');
+      const row2 = new Row('3456789TE012');
+      const row3 = new Row('ET9876543210');
       const pitchMap = new PitchMap(row1, row2);
-      expect(positionMap.apply(row3).toString()).toEqual('0123456789TE');
-      expect(pitchMap.apply(row3).toString()).toEqual('0123456789TE');
+
+      expect(pitchMap.apply(row3).toString()).toEqual('210ET9876543');
     });
   });
 });
