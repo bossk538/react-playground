@@ -17,6 +17,7 @@ import {
 } from '/src/components/Modal';
 import { RowDesigner } from './RowDesigner';
 import { PlacementDesigner } from './PlacementDesigner';
+import { MappingDesigner } from './MappingDesigner';
 
 const RowDropdown = ({ onNewRow }) => {
   const handleChange = (e) => {
@@ -51,6 +52,7 @@ export const RowPanel = ({ generate }) => {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('report.pdf');
   const [openPlacement, setOpenPlacement] = useState(false);
+  const [openMapping, setOpenMapping] = useState(false);
   const [mappingType, setMappingType] = useState(true);
 
   const handleOpenChange = (next: boolean) => {
@@ -59,6 +61,10 @@ export const RowPanel = ({ generate }) => {
   };
   const handleOpenPlacementChange = (next: boolean) => {
     setOpenPlacement(next);
+  };
+
+  const handleOpenMappingChange = (next: boolean) => {
+    setOpenMapping(next);
   };
 
   const handleGenerate = (e, lo) => {
@@ -166,6 +172,19 @@ export const RowPanel = ({ generate }) => {
             <ModalTitle>Placement Designer</ModalTitle>
             <form>
               <PlacementDesigner row={row} />
+              <ModalFooter>
+                <ModalClose>Cancel</ModalClose>
+              </ModalFooter>
+            </form>
+          </ModalContent>
+        </Modal>
+        <Modal open={openMapping} onOpenChange={handleOpenMappingChange}>
+          <ModalTrigger>Create Mapping</ModalTrigger>
+          <ModalContent>
+            Create Mapping
+            <ModalTitle>Mapping Builder</ModalTitle>
+            <form>
+              <MappingDesigner row={row} />
               <ModalFooter>
                 <ModalClose>Cancel</ModalClose>
               </ModalFooter>

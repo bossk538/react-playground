@@ -147,6 +147,9 @@ export class PitchMap {
     }
     return newRow;
   }
+  inverse() {
+    this.map = new Map(Array.from(this.map, ([key, value]) => [value, key]));
+  }
 }
 
 export class PositionMap {
@@ -157,6 +160,12 @@ export class PositionMap {
     const init = this.indices.map(index => row.row[index]);
     return new Row(init, row.options);
   }
+  inverse() {
+    this.indices = this.indices.reduce((acc, value, index) => {
+      acc[value] = index;
+      return acc;
+    }, []);
+  }
 }
 
 export class Row {
@@ -166,7 +175,7 @@ export class Row {
     } else if (Array.isArray(init)) {
       if (typeof init[0] === 'object') {
         //throw new Error('Not implemented');
-	this.row = structuredClone(init);
+	      this.row = structuredClone(init);
       } else if (typeof init[0] === 'number') {
         this.row = init.map(numMap);
       } else if (typeof init[0] === 'string') {
